@@ -3,8 +3,8 @@
 An engineering portfolio covering three years of building enterprise loyalty and CRM
 platforms, published in English and Thai.
 
-**Read it:** [English](en.html) · [ภาษาไทย](th.html) — or open
-[`index.html`](index.html) for the language picker.
+**Read it:** [English](en.html) · [ภาษาไทย](th.html) — both pages carry a switch
+between the two, and the site root opens the English edition.
 
 ---
 
@@ -20,7 +20,7 @@ on mock data — no customer records, no client branding.
 ## Layout
 
 ```
-index.html      language picker
+index.html      entry point, redirects to en.html
 en.html         the portfolio, English
 th.html         the portfolio, Thai
 img/            the six screenshots the pages use

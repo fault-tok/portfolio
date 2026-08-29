@@ -5,176 +5,48 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nuttasit Sensed — Portfolio</title>
 <meta name="description" content="Engineering portfolio: enterprise loyalty and CRM platforms, 2023–2026. Available in English and Thai.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap">
+<link rel="canonical" href="en.html">
+<!-- Both editions carry their own language switch, so the entry point goes
+     straight to English rather than asking first. The refresh is the fallback
+     for anyone without scripting; the script runs first and replaces the entry
+     so the back button leaves the site instead of bouncing here again. -->
+<meta http-equiv="refresh" content="0; url=en.html">
+<script>location.replace("en.html");</script>
 <style>
-  /* Same palette and single family as the two portfolio pages this leads to. */
   :root {
     --page: #ffffff;
-    --band: #f7f9fc;
     --ink: #1c1a17;
-    --ink-strong: #3c3931;
     --ink-2: #5f5c55;
     --ink-3: #8b877e;
-    --rule: #e4e1da;
-    --accent: #448cf7;
     --link: #1a66cc;
-    --sans: "Noto Sans Thai", system-ui, "Segoe UI", sans-serif;
+    --accent: #448cf7;
   }
-
-  * { box-sizing: border-box; }
-
   body {
     margin: 0;
     min-height: 100vh;
     display: flex;
     align-items: center;
+    justify-content: center;
     background: var(--page);
     color: var(--ink);
-    font-family: var(--sans);
+    font-family: "Noto Sans Thai", system-ui, "Segoe UI", sans-serif;
     font-size: 17px;
-    line-height: 1.75;
+    line-height: 1.7;
     -webkit-font-smoothing: antialiased;
   }
-
-  ::selection { background: #dbeafe; }
+  main { padding: 40px 32px; max-width: 44ch; }
+  p { margin: 0 0 10px; color: var(--ink-2); }
+  .name { color: var(--ink); font-weight: 600; }
+  a { color: var(--link); }
+  a:hover, a:focus-visible { color: var(--ink); }
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-  main {
-    width: 100%;
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 72px 32px;
-  }
-
-  .eyebrow {
-    margin: 0 0 22px;
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-3);
-  }
-
-  h1 {
-    font-weight: 700;
-    font-size: clamp(30px, 5vw, 46px);
-    line-height: 1.12;
-    letter-spacing: -0.025em;
-    margin: 0 0 4px;
-    text-wrap: balance;
-  }
-
-  .role {
-    margin: 0 0 18px;
-    font-size: 17px;
-    color: var(--ink-2);
-  }
-
-  .blurb {
-    margin: 0;
-    font-size: 16.5px;
-    line-height: 1.7;
-    color: var(--ink-strong);
-    max-width: 54ch;
-  }
-
-  .picks {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-    gap: 18px;
-    margin: 44px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .picks a {
-    display: block;
-    height: 100%;
-    padding: 24px 26px 26px;
-    border: 1px solid var(--rule);
-    border-radius: 3px;
-    background: var(--page);
-    color: inherit;
-    text-decoration: none;
-    transition: border-color 120ms, background 120ms;
-  }
-
-  .picks a:hover,
-  .picks a:focus-visible {
-    border-color: var(--accent);
-    background: var(--band);
-  }
-
-  .picks .lang {
-    display: block;
-    font-size: 12px;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--link);
-    margin-bottom: 10px;
-  }
-
-  .picks .name {
-    display: block;
-    font-size: 21px;
-    font-weight: 600;
-    line-height: 1.3;
-    margin-bottom: 6px;
-  }
-
-  .picks .what {
-    display: block;
-    font-size: 15px;
-    line-height: 1.65;
-    color: var(--ink-2);
-  }
-
-  footer {
-    margin-top: 44px;
-    padding-top: 20px;
-    border-top: 1px solid var(--rule);
-    font-size: 13.5px;
-    line-height: 1.7;
-    color: var(--ink-3);
-    max-width: 70ch;
-  }
-
-  footer a { color: var(--link); }
-  footer a:hover, footer a:focus-visible { color: var(--ink); }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
-  }
 </style>
 </head>
 <body>
 <main>
-  <p class="eyebrow">Engineering portfolio &middot; 2023&ndash;2026</p>
-  <h1>Nuttasit Sensed</h1>
-  <p class="role">Full-stack engineer &middot; loyalty &amp; CRM platforms</p>
-  <p class="blurb">Three years building enterprise loyalty systems end to end: the mini-app a member opens in LINE, the back office a marketing team runs the programme from, the .NET services behind them, and the batch jobs and reports the business gets measured on.</p>
-
-  <ul class="picks">
-    <li>
-      <a href="en.html" hreflang="en">
-        <span class="lang">English</span>
-        <span class="name">Read the portfolio</span>
-        <span class="what">Capabilities, case studies, stack and diagrams.</span>
-      </a>
-    </li>
-    <li>
-      <a href="th.html" hreflang="th" lang="th">
-        <span class="lang">ภาษาไทย</span>
-        <span class="name">อ่านแฟ้มผลงาน</span>
-        <span class="what">ความสามารถ กรณีศึกษา เทคโนโลยีที่ใช้ และไดอะแกรม</span>
-      </a>
-    </li>
-  </ul>
-
-  <footer>
-    No employer, client or product is named anywhere in these pages, and no source code from that work appears in them. Every screenshot comes from an internal environment running entirely on mock data. <a href="https://github.com/fault-tok/portfolio-public">Source on GitHub</a>.
-  </footer>
+  <p class="name">Nuttasit Sensed — engineering portfolio</p>
+  <p>Taking you to the English edition&hellip;</p>
+  <p><a href="en.html">English</a> &middot; <a href="th.html" hreflang="th" lang="th">ภาษาไทย</a></p>
 </main>
 </body>
 </html>
