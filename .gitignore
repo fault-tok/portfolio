@@ -1,0 +1,15 @@
+# This repository is generated from a private working repo by
+# scripts/publish-public.py. Nothing here is edited in place.
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+
+# never let a working copy of the private side land here
+EVIDENCE.md
+ARTIFACT_URLS.md
+CLAUDE.md
+design/
+scratch/
+publish/

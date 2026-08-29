@@ -1,0 +1,1233 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วิศวกรรมแพลตฟอร์ม Loyalty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap">
+
+<style>
+  /* Same design as the English set, with the Thai typographic settings from the
+     canvas: looser leading (1.9 / 1.85), no uppercase on Thai labels, tighter
+     tracking, and slightly larger label sizes so Thai marks stay readable.
+     One family throughout, as in the English set. */
+  :root {
+    --page: #ffffff;
+    --band: #f7f9fc;
+    --ink: #1c1a17;
+    --ink-strong: #3c3931;
+    --ink-2: #5f5c55;
+    --ink-3: #8b877e;
+    --rule: #e4e1da;
+    --rule-band: #dfe4ea;
+    --rule-row: #efece6;
+    --accent: #448cf7;
+    --link: #1a66cc;
+    --accent-pale: #a8c9f5;
+    --dark: #141b26;
+    --dark-ink: #f2f5f8;
+    --dark-2: #9fabbb;
+    --dark-3: #8595a8;
+    --dark-rule: #2b3644;
+    --dark-hover: #9ec6fb;
+
+    --sans: "Noto Sans Thai", system-ui, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.9;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: #dbeafe; }
+
+  a { color: var(--link); text-decoration: none; }
+  a:hover, a:focus-visible { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  img, svg { max-width: 100%; }
+
+  /* ---------- shell ---------- */
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  .band { background: var(--band); }
+  .edge { border-top: 1px solid var(--rule); }
+
+  /* ---------- sticky header ---------- */
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(150%) blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .topbar > .wrap {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .who { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+
+  .who-name {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .who-role {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topnav { display: flex; align-items: center; gap: 22px; }
+  .topnav a { font-size: 13.5px; color: var(--ink-2); }
+  .topnav a:hover, .topnav a:focus-visible { color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .topnav a:not(.lang-a) { display: none; }
+  }
+
+  .lang {
+    display: inline-flex;
+    border: 1px solid #d8d4cc;
+    border-radius: 2px;
+    overflow: hidden;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .lang > * { padding: 4px 9px; }
+  .lang .on { background: var(--ink); color: #ffffff; }
+  .lang a { color: var(--ink-2); background: #ffffff; }
+  .lang a:hover, .lang a:focus-visible { color: var(--accent); }
+
+  /* ---------- shared type ---------- */
+
+  .eyebrow {
+    margin: 0 0 26px;
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(34px, 4.8vw, 60px);
+    line-height: 1.22;
+    letter-spacing: -0.015em;
+    margin: 0;
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(26px, 3.2vw, 38px);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .sec-head {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 48px;
+    align-items: end;
+  }
+
+  .sec-head p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+
+  .label {
+    font-size: 12.5px;
+    letter-spacing: 0.12em;
+    color: var(--ink-3);
+  }
+
+  /* ---------- hero ---------- */
+
+  .hero { padding-top: 88px; padding-bottom: 64px; }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 44px;
+    margin-top: 44px;
+    align-items: start;
+  }
+
+  .hero-lede {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.85;
+    color: var(--ink-strong);
+    max-width: 46ch;
+  }
+
+  .note {
+    border-top: 2px solid var(--accent);
+    padding-top: 14px;
+    max-width: 44ch;
+  }
+
+  .note p:last-child {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--ink-2);
+  }
+
+  .note .label { display: block; margin: 0 0 8px; }
+
+  /* ---------- at a glance ---------- */
+
+  .glance {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 48px;
+    align-items: start;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .glance-head { max-width: 34ch; }
+  .glance-head h2 { font-size: 30px; line-height: 1.35; letter-spacing: -0.015em; margin: 0 0 12px; }
+  .glance-head p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+
+  .facts { margin: 0; display: grid; }
+
+  .facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    padding: 13px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts > div:last-child { border-bottom: 1px solid var(--rule); }
+
+  .facts dt { font-size: 15.5px; color: var(--ink-2); }
+
+  .facts dd {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 17px;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .facts dd.long { font-size: 15px; font-weight: 500; }
+
+  /* ---------- figures ---------- */
+
+  figure { margin: 0; }
+
+  .diagram {
+    border: 1px solid var(--rule);
+    background: var(--band);
+    padding: 24px;
+    overflow-x: auto;
+  }
+
+  .diagram.tall { padding: 28px 24px; }
+
+  .band .diagram { border-color: var(--rule-band); background: var(--page); }
+
+  .diagram svg { width: 100%; min-width: 760px; height: auto; display: block; }
+
+  figcaption {
+    display: flex;
+    gap: 14px;
+    margin-top: 14px;
+    max-width: 78ch;
+  }
+
+  .fig-no {
+    flex: none;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--link);
+    padding-top: 5px;
+  }
+
+  .fig-text {
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.85;
+    color: var(--ink-2);
+  }
+
+  .plate {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    gap: 20px;
+  }
+
+  .plate img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--rule);
+    background: var(--page);
+  }
+
+  .band .plate img { border-color: var(--rule-band); }
+
+  /* ---------- capability chapters ---------- */
+
+  .chapter { padding-top: 56px; padding-bottom: 64px; }
+
+  .chapter-no {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .chapter-no b {
+    font-family: var(--sans);
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .chapter-no span {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 48px;
+    align-items: start;
+  }
+
+  .chapter h3 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: clamp(22px, 2.4vw, 30px);
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+    margin: 0 0 20px;
+    max-width: 26ch;
+    text-wrap: balance;
+  }
+
+  .chapter-lede {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.85;
+    color: var(--ink-strong);
+    max-width: 48ch;
+  }
+
+  .aside {
+    border-left: 1px solid var(--rule);
+    padding-left: 28px;
+  }
+
+  .band .aside { border-left-color: var(--rule-band); }
+
+  .aside .label { display: block; margin: 0 0 8px; }
+  .aside p { margin: 0 0 22px; font-size: 15.5px; line-height: 1.9; color: var(--ink-2); }
+  .aside p:last-child { margin-bottom: 0; }
+
+  .built { margin-top: 40px; }
+
+  .built-head {
+    margin: 0 0 16px;
+    font-size: 12.5px;
+    letter-spacing: 0.12em;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 8px;
+  }
+
+  .built ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 4px 40px;
+  }
+
+  .built li {
+    display: flex;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--rule-row);
+    font-size: 16px;
+    line-height: 1.85;
+  }
+
+  .band .built li { border-bottom-color: var(--rule-band); }
+
+  .built li b {
+    flex: none;
+    color: var(--accent-pale);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .chapter figure { margin-top: 44px; }
+  .chapter figure + figure { margin-top: 40px; }
+
+  .scope {
+    margin: 36px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 14.5px;
+    line-height: 1.85;
+    color: var(--ink-2);
+    max-width: 88ch;
+  }
+
+  .band .scope { border-top-color: var(--rule-band); }
+  .scope .label { margin-right: 10px; }
+
+  /* ---------- case studies ---------- */
+
+  .cases-head { padding-top: 72px; padding-bottom: 24px; }
+  .cases-list { padding-bottom: 72px; }
+
+  .case { border-top: 1px solid var(--rule); padding: 36px 0; }
+  .case:last-child { border-bottom: 1px solid var(--rule); }
+
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 44px;
+    align-items: start;
+  }
+
+  .case-no {
+    margin: 0 0 12px;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--link);
+  }
+
+  .case h3 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 25px;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    margin: 0;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+
+  .beats { display: grid; gap: 20px; }
+
+  .beat {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 18px;
+    align-items: baseline;
+  }
+
+  .beat > span { font-size: 12.5px; letter-spacing: 0.1em; color: var(--ink-3); }
+  .beat > p { margin: 0; font-size: 15.5px; line-height: 1.9; }
+
+  .beat.result > span { color: var(--ink); }
+  .beat.result > p { font-weight: 500; color: var(--ink); font-size: 16.5px; line-height: 1.85; }
+
+  @media (max-width: 560px) {
+    .beat { grid-template-columns: 1fr; gap: 6px; }
+  }
+
+  /* ---------- practice + stack ---------- */
+
+  .block { padding-top: 72px; padding-bottom: 72px; }
+  .block .sec-head { margin-bottom: 36px; }
+
+  .pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 0 48px;
+  }
+
+  .pair { padding: 20px 0; border-top: 1px solid var(--rule-band); }
+
+  .pair h3 {
+    margin: 0 0 6px;
+    font-family: var(--sans);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+
+  .pair p { margin: 0; font-size: 15.5px; line-height: 1.85; color: var(--ink-2); }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 0 48px;
+  }
+
+  .stack-item { padding: 22px 0; border-top: 1px solid var(--rule); }
+
+  .stack-item h3 {
+    margin: 0 0 8px;
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 400;
+    letter-spacing: 0.12em;
+    color: var(--link);
+  }
+
+  .stack-item p { margin: 0; font-size: 15.5px; line-height: 1.85; color: var(--ink-strong); }
+
+  /* ---------- contact ---------- */
+
+  .contact {
+    border-top: 1px solid var(--rule);
+    background: var(--dark);
+    color: var(--dark-ink);
+  }
+
+  .contact > .wrap { padding-top: 72px; padding-bottom: 56px; }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 48px;
+    align-items: start;
+  }
+
+  .contact h2 { color: #ffffff; margin: 0 0 14px; }
+  .contact-intro { margin: 0; font-size: 16px; line-height: 1.85; color: var(--dark-2); max-width: 44ch; }
+
+  .contact-rows { display: grid; }
+
+  .contact-rows > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-top: 1px solid var(--dark-rule);
+  }
+
+  .contact-rows > div:last-child { border-bottom: 1px solid var(--dark-rule); }
+
+  .contact-rows span.label { color: var(--dark-3); }
+
+  .contact-rows .val {
+    font-weight: 500;
+    font-size: 16.5px;
+    color: var(--dark-ink);
+    text-align: right;
+  }
+
+  .contact-rows a.val:hover, .contact-rows a.val:focus-visible { color: var(--dark-hover); }
+
+  .colophon {
+    margin: 48px 0 0;
+    font-size: 13px;
+    line-height: 1.85;
+    color: var(--dark-3);
+    max-width: 88ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+
+  @media print {
+    [data-print-hide] { display: none !important; }
+    [data-keep] { break-inside: avoid; page-break-inside: avoid; }
+    body { font-size: 11pt; }
+    .hero { padding-top: 0; }
+    .contact { background: #ffffff; color: var(--ink); }
+    .contact h2, .contact .val { color: var(--ink); }
+    .contact-intro, .colophon, .contact-rows span.label { color: var(--ink-2); }
+    .contact-rows > div { border-color: var(--rule); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar" data-print-hide>
+  <div class="wrap">
+    <div class="who">
+      <span class="who-name">ณัฐสิทธิ์ เส้นเศษ</span>
+      <span class="who-role">Full-stack engineer</span>
+    </div>
+    <nav class="topnav">
+      <a href="#glance">ภาพรวม</a>
+      <a href="#capabilities">ความสามารถ</a>
+      <a href="#cases">กรณีศึกษา</a>
+      <a href="#stack">เทคโนโลยี</a>
+      <a href="#contact">ติดต่อ</a>
+      <span class="lang">
+        <a class="lang-a" href="en.html" data-lang-link="en">EN</a>
+        <span class="on">TH</span>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<section class="wrap hero">
+  <p class="eyebrow">แฟ้มผลงานวิศวกรรม &middot; 2023&ndash;2026</p>
+  <h1>สร้างระบบ Loyalty ครบทั้งวงจร ตั้งแต่หน้าจอที่สมาชิกใช้ ไปจนถึงระบบเบื้องหลังที่ทำงานเองทุกคืน</h1>
+  <div class="hero-grid">
+    <p class="hero-lede">ผมสร้างระบบ Loyalty และ CRM ระดับองค์กร และทำครบทุกชั้นของระบบเดียวกัน ทั้ง mini-app ที่สมาชิกเปิดใน LINE, back office ที่ทีมการตลาดใช้คุมแคมเปญ, service .NET ที่ตัดสินว่าสมาชิกได้แต้มเท่าไรและแลกอะไรได้ และ batch job กับรายงานที่ฝ่ายธุรกิจถูกวัดผลด้วย</p>
+    <div class="note">
+      <span class="label">สิ่งที่ไม่ได้อยู่ในหน้านี้</span>
+      <p>โค้ดเป็นทรัพย์สินของบริษัทที่ผมทำงานอยู่ ผมจึงไม่ใส่ชื่อลูกค้า ชื่อแบรนด์ หรือชื่อผลิตภัณฑ์ลงในหน้านี้ และไม่มีโค้ดอยู่ในนี้เลย เวลาต้องแยกงานคนละก้อนผมเรียกว่า Program A, B และ C ภาพหน้าจอเป็นหน้าจอจริง แคปจาก environment ภายในที่รันด้วยข้อมูลสมมติทั้งหมด</p>
+    </div>
+  </div>
+</section>
+
+<section id="glance" class="band edge">
+  <div class="wrap glance">
+    <div class="glance-head">
+      <h2>ภาพรวมโดยย่อ</h2>
+      <p>ระบบ Loyalty สามระบบ แต่ละระบบมีสี่หน้างาน และมี service กลางรองอยู่ข้างใต้</p>
+    </div>
+    <dl class="facts">
+      <div><dt>ประสบการณ์กับระบบ Loyalty</dt><dd>3 ปี &nbsp;(2023&ndash;2026)</dd></div>
+      <div><dt>ระบบ Loyalty ที่ส่งมอบ</dt><dd>3</dd></div>
+      <div><dt>หน้างานต่อหนึ่งระบบ</dt><dd class="long">app สมาชิก &middot; app พนักงาน &middot; back office &middot; API</dd></div>
+      <div><dt>Service กลางของแพลตฟอร์ม</dt><dd>3</dd></div>
+      <div><dt>โมดูลใน back office แกนกลาง</dt><dd>16</dd></div>
+      <div><dt>ช่องทาง marketplace ที่เชื่อม</dt><dd>4</dd></div>
+      <div><dt>ทุกหน้าจอรองรับ</dt><dd>ไทยและอังกฤษ</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="shape" class="edge">
+  <div class="wrap block">
+    <div class="sec-head" style="margin-bottom:40px">
+      <h2 style="max-width:24ch">รูปร่างของงาน</h2>
+      <p>แต่ละระบบเป็นแบรนด์ที่ต่างกันบนโครงกระดูกชุดเดียวกัน การรู้ว่างานที่จะแก้อยู่ตรงไหนของโครงนี้ และจะไปกระทบอีกสามหน้างานแค่ไหน คือเนื้องานส่วนใหญ่</p>
+    </div>
+    <figure data-keep>
+      <div class="diagram tall"><svg viewBox="0 0 900 396" role="img" aria-label="หน้างานสามฝั่งเรียกเข้า API layer เดียว ซึ่งอ่านเขียนฐานข้อมูล cache object storage message bus และไฟล์จาก SFTP โดยมี job ตั้งเวลารันอยู่ข้าง API">
+            <defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a958a"></path></marker></defs>
+            <g fill="none" stroke="#c9c4b9" stroke-width="1.2">
+              <rect x="8" y="34" width="176" height="54" rx="2"></rect>
+              <rect x="8" y="106" width="176" height="54" rx="2"></rect>
+              <rect x="8" y="178" width="176" height="54" rx="2"></rect>
+              <rect x="316" y="34" width="230" height="198" rx="2" stroke="#448cf7" stroke-width="1.6"></rect>
+              <rect x="316" y="266" width="230" height="54" rx="2" stroke-dasharray="4 3"></rect>
+              <rect x="678" y="34" width="214" height="50" rx="2"></rect>
+              <rect x="678" y="94" width="214" height="50" rx="2"></rect>
+              <rect x="678" y="154" width="214" height="50" rx="2"></rect>
+              <rect x="678" y="214" width="214" height="50" rx="2"></rect>
+              <rect x="678" y="266" width="214" height="54" rx="2" stroke-dasharray="4 3"></rect>
+            </g>
+            <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="12.5" font-weight="500">
+              <text x="24" y="57">Mini-app สมาชิก</text>
+              <text x="24" y="129">App พนักงานสาขา</text>
+              <text x="24" y="201">Back office</text>
+              <text x="694" y="56">ฐานข้อมูลหลัก</text>
+              <text x="694" y="116">Cache</text>
+              <text x="694" y="176">Object storage</text>
+              <text x="694" y="236">Message bus</text>
+              <text x="694" y="290">SFTP / ไฟล์พาร์ตเนอร์</text>
+              <text x="332" y="294">Job ตั้งเวลา</text>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10.5">
+              <text x="24" y="75">in LINE &middot; Vue 3</text>
+              <text x="24" y="147">branch staff &middot; Vue 3</text>
+              <text x="24" y="219">marketing &middot; Vue 3</text>
+              <text x="694" y="74">member, point, privilege</text>
+              <text x="694" y="134">blacklist, hot lookup</text>
+              <text x="694" y="194">report file, image</text>
+              <text x="694" y="254">report + event queue</text>
+              <text x="694" y="307">transaction, member migrate</text>
+              <text x="332" y="311">tier &middot; rollup &middot; notify &middot; index</text>
+            </g>
+            <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="14" font-weight="600" text-anchor="middle">
+              <text x="431" y="62">.NET API layer</text>
+            </g>
+            <g fill="#5f5c55" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="11" text-anchor="middle">
+              <text x="431" y="92">auth &amp; access role</text>
+              <text x="431" y="116">point &amp; tier</text>
+              <text x="431" y="140">privilege &amp; redemption</text>
+              <text x="431" y="164">inventory &amp; fulfillment</text>
+              <text x="431" y="188">report request</text>
+              <text x="431" y="212">notification</text>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" marker-end="url(#b1)" fill="none">
+              <line x1="184" y1="61" x2="310" y2="88"></line>
+              <line x1="184" y1="133" x2="310" y2="133"></line>
+              <line x1="184" y1="205" x2="310" y2="178"></line>
+              <line x1="546" y1="59" x2="672" y2="59"></line>
+              <line x1="546" y1="119" x2="672" y2="119"></line>
+              <line x1="546" y1="179" x2="672" y2="179"></line>
+              <line x1="546" y1="239" x2="672" y2="239"></line>
+              <line x1="672" y1="293" x2="550" y2="293"></line>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#b1)" fill="none">
+              <line x1="431" y1="236" x2="431" y2="262"></line>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10">
+              <text x="212" y="66">HTTPS</text>
+              <text x="212" y="128">HTTPS</text>
+              <text x="212" y="222">HTTPS</text>
+              <text x="609" y="52" text-anchor="middle">read / write</text>
+              <text x="609" y="112" text-anchor="middle">get / invalidate</text>
+              <text x="609" y="172" text-anchor="middle">put / signed read</text>
+              <text x="609" y="232" text-anchor="middle">publish</text>
+              <text x="611" y="286" text-anchor="middle">nightly pull</text>
+            </g>
+          </svg></div>
+      <figcaption>
+        <span class="fig-no">Fig. 1</span>
+        <span class="fig-text">หนึ่งระบบ สี่หน้างาน API layer เดียว แถวเส้นประคือส่วนที่ทำงานเองโดยไม่มีใครกดอะไร ทั้งการคำนวณ tier และยอดสรุปใหม่ การดึงคิวรายงานไปสร้างไฟล์ การแจ้งเตือนสิทธิ์ใกล้หมดอายุ และการดูแล index</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="capabilities" class="edge">
+  <div class="wrap" style="padding-top:72px">
+    <div class="sec-head">
+      <h2>ความสามารถ</h2>
+      <p>จัดตามสิ่งที่ผมทำได้ ไม่ได้จัดตามว่าทำให้ใคร รวมหกหัวข้อ แต่ละหัวข้อมีการตัดสินใจที่เป็นตัวกำหนดรูปร่างของงาน</p>
+    </div>
+  </div>
+
+  <article class="wrap chapter edge" data-keep style="margin-top:44px">
+    <div class="chapter-no"><b>01</b><span>Loyalty domain</span></div>
+    <div class="chapter-grid">
+      <div>
+        <h3>แต้ม ระดับสมาชิก สิทธิพิเศษ และกฎที่คุมว่าใครแลกได้</h3>
+        <p class="chapter-lede">ทุกระบบขายสัญญาเดียวกัน คือสะสมอะไรอย่างหนึ่ง เพื่อได้เป็นใครอย่างหนึ่ง แล้วเอาไปแลกอะไรอย่างหนึ่ง แต่แต่ละระบบเขียนกฎเดียวกันนี้ไม่เหมือนกันเลย</p>
+      </div>
+      <div class="aside">
+        <span class="label">ปัญหา</span>
+        <p>จุดที่กฎกองรวมกันคือการแลกสิทธิ์ ระดับสมาชิกถึงไหม กลุ่มลูกค้าเข้าเงื่อนไขไหม ของยังเหลือไหม แลกครบโควตาต่อคนแล้วหรือยัง โค้ดยังไม่หมดอายุใช่ไหม แต้มพอไหม ถ้าปล่อยให้ฝั่ง client ตอบคำถามเหล่านี้เอง ระบบก็ห่างจากการถูกจับภาพหน้าจอมาร้องเรียนแค่ก้าวเดียว</p>
+        <span class="label">ทำอย่างไร</span>
+        <p>ให้ API เป็นฝ่ายตัดสินสิทธิ์แล้วส่งกลับมาเป็น flag ตรงๆ เพื่อให้ app สมาชิกแค่แสดงผลการตัดสิน ไม่ใช่ไปตัดสินเอง ส่วนการคำนวณ tier และยอดสรุปย้ายไปไว้ใน job ตั้งเวลา ไม่ให้อยู่บนเส้นทางของ request</p>
+      </div>
+    </div>
+    <div class="built">
+      <p class="built-head">สิ่งที่ผมทำ</p>
+      <ol>
+        <li><b>01</b><span>แคตตาล็อกของรางวัลแบบสองภาษา มีการจัดหมวดหมู่และคุมสถานะเผยแพร่</span></li>
+        <li><b>02</b><span>เงื่อนไขการแลกที่ผูกกับระดับสมาชิกและกับ tag กลุ่มลูกค้า</span></li>
+        <li><b>03</b><span>การเลื่อนระดับสมาชิก ทั้งการรักษาระดับ เลื่อนขึ้น และกฎที่ผูกกับแคมเปญ</span></li>
+        <li><b>04</b><span>หน้าจอฝั่งสมาชิกที่บอกยอดแต้ม ความคืบหน้า และเหตุผลว่าทำไมยังแลกไม่ได้</span></li>
+        <li><b>05</b><span>การปรับแต้มด้วยมือสำหรับทีมซัพพอร์ต พร้อมประวัติที่ตรวจย้อนหลังได้</span></li>
+        <li><b>06</b><span>สต็อกของรางวัล ทั้งคลัง หมายเลขซีเรียล การโอนย้าย และกลยุทธ์การตัดสต็อก</span></li>
+      </ol>
+    </div>
+    <figure data-keep>
+      <div class="plate">
+        <img src="img/privilege-form.png" alt="หน้าสร้างสิทธิพิเศษ 5 ขั้นตอน มีแท็บข้อมูลหลัก รูปภาพ แท็ก เงื่อนไข และข้อมูลเพิ่มเติม พร้อมช่องชื่อสองภาษาและตัวแก้ไขเงื่อนไขแบบ rich text">
+        <img src="img/privilege-catalog.png" alt="ตารางแคตตาล็อกสิทธิพิเศษ แสดงประเภท หมวดหมู่ รหัสอ้างอิง และสถานะการใช้งาน">
+      </div>
+      <figcaption>
+        <span class="fig-no">Fig. 2</span>
+        <span class="fig-text">การสร้างของรางวัลหนึ่งชิ้น และแคตตาล็อกที่มันไปอยู่ ห้าขั้นตอน เนื้อหาสองภาษา ผูกสต็อก และเงื่อนไขแยกตามภาษา</span>
+      </figcaption>
+    </figure>
+    <figure data-keep>
+      <div class="diagram"><svg viewBox="0 0 900 254" role="img" aria-label="ธุรกรรมเข้ามาแล้วแปลงเป็นแต้ม job ตั้งเวลาประเมินระดับสมาชิกแล้วเลื่อนขึ้น รักษาระดับ หรือลดระดับ ระดับที่ได้จะไปป้อนด่านตรวจสิทธิ์ที่การแลกทุกครั้งต้องผ่าน">
+            <defs><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a958a"></path></marker></defs>
+            <g fill="none" stroke="#c9c4b9" stroke-width="1.2">
+              <rect x="8" y="30" width="150" height="52" rx="2"></rect>
+              <rect x="198" y="30" width="150" height="52" rx="2"></rect>
+              <rect x="388" y="30" width="164" height="52" rx="2" stroke-dasharray="4 3"></rect>
+              <rect x="592" y="12" width="140" height="38" rx="2"></rect>
+              <rect x="592" y="62" width="140" height="38" rx="2"></rect>
+              <rect x="592" y="112" width="140" height="38" rx="2"></rect>
+              <rect x="356" y="180" width="210" height="52" rx="2" stroke="#448cf7" stroke-width="1.6"></rect>
+              <rect x="592" y="180" width="290" height="52" rx="2"></rect>
+            </g>
+            <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="12.5" font-weight="500">
+              <text x="24" y="52">ธุรกรรมเข้า</text>
+              <text x="214" y="52">ได้แต้ม</text>
+              <text x="404" y="52">ประเมินระดับ</text>
+              <text x="606" y="36">เลื่อนขึ้น</text>
+              <text x="606" y="86">รักษาระดับ</text>
+              <text x="606" y="136">ลดระดับ</text>
+              <text x="372" y="202">ด่านตรวจสิทธิ์</text>
+              <text x="606" y="202">การแลกสิทธิ์</text>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10.5">
+              <text x="24" y="70">scan, file, API</text>
+              <text x="214" y="70">balance + expiry</text>
+              <text x="404" y="70">nightly job</text>
+              <text x="372" y="220">tier &middot; tag &middot; limit &middot; stock</text>
+              <text x="606" y="220">code issued, or blocked with a reason</text>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" marker-end="url(#b2)" fill="none">
+              <line x1="158" y1="56" x2="192" y2="56"></line>
+              <line x1="348" y1="56" x2="382" y2="56"></line>
+              <line x1="552" y1="50" x2="586" y2="34"></line>
+              <line x1="552" y1="56" x2="586" y2="81"></line>
+              <line x1="552" y1="62" x2="586" y2="128"></line>
+              <line x1="566" y1="206" x2="586" y2="206"></line>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#b2)" fill="none">
+              <polyline points="662,150 662,166 470,166 470,176"></polyline>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10">
+              <text x="470" y="162" text-anchor="middle">tier feeds the gate</text>
+            </g>
+          </svg></div>
+      <figcaption>
+        <span class="fig-no">Fig. 3</span>
+        <span class="fig-text">ทุกอย่างมาบรรจบที่ด่านตรวจสิทธิ์ มันเป็นจุดเดียวที่การแลกจะถูกปฏิเสธได้ และเวลาปฏิเสธก็ให้เหตุผลที่ app เอาไปแสดงต่อได้</span>
+      </figcaption>
+    </figure>
+    <p class="scope"><span class="label">ขอบเขต</span>สามระบบ แต่ละระบบมีกฎ tier และสิทธิพิเศษของตัวเอง แคตตาล็อกและเงื่อนไขอยู่ใน back office การตัดสินสิทธิ์อยู่ที่ API ยอดแต้มและความคืบหน้าอยู่บนหน้าจอสมาชิก ส่วนการคำนวณ tier และยอดสรุปอยู่ใน job รายคืน</p>
+  </article>
+
+  <article class="band edge" data-keep>
+    <div class="wrap chapter">
+      <div class="chapter-no"><b>02</b><span>Reporting at volume</span></div>
+      <div class="chapter-grid">
+        <div>
+          <h3>รายงานที่สร้างเสร็จ แบ่งไฟล์ได้ และตัวเลขตรงกัน</h3>
+          <p class="chapter-lede">ระบบ Loyalty ถูกตรวจสอบด้วยรายงาน ทีมการตลาดขอรายการแต้มทุกบรรทัดในช่วงวันที่หนึ่ง ฝ่ายการเงินถามคำถามเดียวกันด้วยอีกวิธี แล้วคาดหวังว่าสองคำตอบต้องตรงกัน</p>
+        </div>
+        <div class="aside">
+          <span class="label">ปัญหา</span>
+          <p>ถ้าสร้างสดตอนกดปุ่ม ช่วงวันที่กว้างจะค้าง request ไว้จนหมดเวลา และถึงสร้างสำเร็จ ไฟล์เดียวก็ใหญ่เกินกว่าที่คนรับจะเปิดได้ ที่หนักกว่านั้นคือเมื่อสอง service ตอบคำถามธุรกิจเดียวกันด้วย query ที่เขียนแยกกัน มันจะค่อยๆ เพี้ยนออกจากกัน แล้วไม่มีใครบอกได้ว่าตัวเลขไหนถูก</p>
+          <span class="label">ทำอย่างไร</span>
+          <p>คำขอถูกส่งขึ้น message bus แล้วให้ worker ที่ตั้งเวลาไว้ดึงออกไปทำโดยถือ distributed lock ไว้ เพื่อไม่ให้สองเครื่องสร้างรายงานเดียวกันซ้อนกัน และคนที่ขอรายงานอ่านจาก auth claim เท่านั้น ไม่เอาจาก body ของ request</p>
+        </div>
+      </div>
+      <div class="built">
+        <p class="built-head">สิ่งที่ผมทำ</p>
+        <ol>
+          <li><b>01</b><span>เปลี่ยนเป็น pipeline แบบเข้าคิว กดแล้วได้คำตอบกลับทันที มี worker ไปสร้างให้ แล้วมาโหลดจากรายการประวัติที่เห็นความคืบหน้าจริง</span></li>
+          <li><b>02</b><span>แบ่งผลลัพธ์เป็นหลายไฟล์ตามจำนวนแถวสูงสุดที่ตั้งค่าได้ และบังคับใช้กับทุกไฟล์ที่รายงานสร้าง ไม่ใช่แค่ไฟล์แรก</span></li>
+          <li><b>03</b><span>จัดโครงไฟล์รวมใหม่ให้เป็นสรุปหนึ่งไฟล์ บวกไฟล์ธุรกรรมแยกตามกิจกรรม</span></li>
+          <li><b>04</b><span>เลือกตัวสร้างรายงานด้วยรหัสที่คงที่ ทำให้การเพิ่มรายงานใหม่คือการลงทะเบียน ไม่ใช่การเพิ่มเงื่อนไขใน switch</span></li>
+          <li><b>05</b><span>ตั้งชื่อไฟล์และไฟล์บีบอัดให้คนอ่านรู้เรื่อง และตัดส่วนที่ไม่ได้กรองออกจากชื่อ</span></li>
+          <li><b>06</b><span>แยกประเภทความล้มเหลวและมี job ตามเก็บ เพื่อให้รายงานที่ค้างรายงานตัวเองได้</span></li>
+        </ol>
+      </div>
+      <figure data-keep>
+        <div class="plate">
+          <img src="img/report-request.png" alt="หน้าจอรายงาน ด้านซ้ายเป็นรายการรายงานที่ขอได้ ด้านขวาเป็นแผงกรองข้อมูลพร้อมปุ่มสร้าง">
+          <img src="img/report-queue.png" alt="ตารางประวัติรายงาน แสดงชื่อรายงาน ช่วงวันที่กรอง เวลาอัปเดตล่าสุด เปอร์เซ็นต์ความคืบหน้า จุดสถานะ และปุ่มดาวน์โหลด">
+        </div>
+        <figcaption>
+          <span class="fig-no">Fig. 4</span>
+          <span class="fig-text">การขอรายงาน กับการรอดูว่ามันกลับมาหรือยัง หน้าจอเดียวกัน สองแท็บ</span>
+        </figcaption>
+      </figure>
+      <figure data-keep>
+        <div class="diagram"><svg viewBox="0 0 900 330" role="img" aria-label="คำขอจาก back office ถูกส่งเข้าคิว worker ที่ถือ distributed lock ดึงออกมาทำ query หนึ่งครั้ง สร้างไฟล์ แบ่งตามจำนวนแถวสูงสุด บีบอัด แล้วอัปโหลดขึ้น object storage โดยรายงานความคืบหน้าและสถานะกลับไปที่แถวประวัติซึ่งเป็นจุดดาวน์โหลด ส่วนความล้มเหลวถูกแยกประเภทไว้">
+              <defs><marker id="b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a958a"></path></marker></defs>
+              <g fill="none" stroke="#c9c4b9" stroke-width="1.2">
+                <rect x="8" y="20" width="190" height="56" rx="2"></rect>
+                <rect x="258" y="20" width="160" height="56" rx="2"></rect>
+                <rect x="478" y="20" width="190" height="56" rx="2" stroke="#448cf7" stroke-width="1.6"></rect>
+                <rect x="724" y="20" width="168" height="56" rx="2" stroke-dasharray="4 3"></rect>
+                <rect x="258" y="126" width="410" height="80" rx="2"></rect>
+                <rect x="724" y="138" width="168" height="56" rx="2"></rect>
+                <rect x="8" y="250" width="250" height="62" rx="2"></rect>
+                <rect x="478" y="250" width="414" height="62" rx="2"></rect>
+              </g>
+              <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="12.5" font-weight="500">
+                <text x="24" y="42">คำขอรายงาน</text>
+                <text x="274" y="42">คิว</text>
+                <text x="494" y="42">Worker ที่ถือ lock</text>
+                <text x="740" y="42">แยกประเภทที่ล้ม</text>
+                <text x="274" y="150">สร้างไฟล์</text>
+                <text x="740" y="160">Object storage</text>
+                <text x="24" y="274">แถวประวัติ</text>
+                <text x="494" y="274">ดาวน์โหลด</text>
+              </g>
+              <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10.5">
+                <text x="24" y="60">back office, filters</text>
+                <text x="274" y="60">message bus</text>
+                <text x="494" y="60">distributed lock</text>
+                <text x="740" y="60">stuck reports itself</text>
+                <text x="274" y="172">query once, build workbook</text>
+                <text x="274" y="190">split at max rows, then zip</text>
+                <text x="740" y="178">archive + sheets</text>
+                <text x="24" y="294">progress %, status, last update</text>
+                <text x="494" y="294">named for a human, empty filters omitted</text>
+              </g>
+              <g stroke="#9a958a" stroke-width="1.2" marker-end="url(#b3)" fill="none">
+                <line x1="198" y1="48" x2="252" y2="48"></line>
+                <line x1="418" y1="48" x2="472" y2="48"></line>
+                <line x1="573" y1="76" x2="573" y2="122"></line>
+                <line x1="668" y1="166" x2="718" y2="166"></line>
+                <line x1="808" y1="194" x2="808" y2="246"></line>
+                <polyline points="254,166 133,166 133,246"></polyline>
+                <line x1="258" y1="281" x2="472" y2="281"></line>
+              </g>
+              <g stroke="#9a958a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#b3)" fill="none">
+                <line x1="668" y1="48" x2="718" y2="48"></line>
+              </g>
+              <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10">
+                <text x="225" y="41" text-anchor="middle">publish</text>
+                <text x="445" y="41" text-anchor="middle">drain</text>
+                <text x="693" y="41" text-anchor="middle">fails</text>
+                <text x="581" y="104">run</text>
+                <text x="693" y="159" text-anchor="middle">upload</text>
+                <text x="816" y="224">signed read</text>
+                <text x="193" y="159" text-anchor="middle">status + progress</text>
+                <text x="365" y="274" text-anchor="middle">when ready</text>
+              </g>
+            </svg></div>
+        <figcaption>
+          <span class="fig-no">Fig. 5</span>
+          <span class="fig-text">คำขอตอบกลับในระดับมิลลิวินาที ไฟล์ถูกสร้างครั้งเดียวภายใต้ lock และสิ่งเดียวที่เหลือให้รอคือเลขความคืบหน้า</span>
+        </figcaption>
+      </figure>
+      <p class="scope"><span class="label">ขอบเขต</span>Service รายงานหนึ่งตัว บวกโมดูลรายงานใน back office อีกสองระบบ มีรายงานตั้งแต่แบบไฟล์ชีตเดียวไปจนถึงไฟล์บีบอัดหลายไฟล์ และมีคิว worker กับประวัติการดาวน์โหลดรองรับทั้งหมด</p>
+    </div>
+  </article>
+
+  <article class="wrap chapter edge" data-keep>
+    <div class="chapter-no"><b>03</b><span>Backend &amp; system design</span></div>
+    <div class="chapter-grid">
+      <div>
+        <h3>Service .NET งานเบื้องหลัง และสิ่งที่พังเฉพาะตอนตีสอง</h3>
+        <p class="chapter-lede">งานจริงส่วนใหญ่ของแพลตฟอร์ม Loyalty เกิดตอนไม่มีใครดู ทั้งการคำนวณระดับสมาชิกใหม่ การแจ้งเตือนสิทธิ์ใกล้หมดอายุ การอ่านไฟล์จากพาร์ตเนอร์ และการดูแล index ของฐานข้อมูล</p>
+      </div>
+      <div class="aside">
+        <span class="label">ปัญหา</span>
+        <p>งานเบื้องหลังล้มแบบเงียบๆ job ที่ข้ามไปคืนหนึ่ง cache ที่ไม่เคยถูกล้าง query ที่ช้าลงเพราะ index แตกกระจาย ทั้งหมดนี้โผล่มาเป็นคำร้องเรียนจากฝ่ายธุรกิจก่อน ไม่ใช่มาเป็นการแจ้งเตือนจากระบบ</p>
+        <span class="label">ทำอย่างไร</span>
+        <p>การอ่านที่หนักไปผ่าน cache ที่ล้างอย่างชัดเจนตอนข้อมูลเปลี่ยน ไม่ใช่การเดาค่า time-to-live งานที่ใช้เวลานานย้ายออกจากเส้นทางของ request ทั้งหมด และตาราง cron กับ timeout เป็นค่า config เพื่อให้ปรับได้โดยไม่ต้อง deploy ใหม่</p>
+      </div>
+    </div>
+    <div class="built">
+      <p class="built-head">สิ่งที่ผมทำ</p>
+      <ol>
+        <li><b>01</b><span>Job ตั้งเวลาบน Quartz คำนวณระดับสมาชิกและยอดธุรกรรมใหม่ แจ้งเตือนสิทธิ์ใกล้หมดอายุและสรุปรายวัน นำเข้า tag และแต้มจากพาร์ตเนอร์ ตรวจสุขภาพฐานข้อมูล และดูแล index</span></li>
+        <li><b>02</b><span>ตัวรับข้อความจาก message bus สำหรับการสร้างรายงานและการเก็บ event log</span></li>
+        <li><b>03</b><span>ล้าง cache ตอนเขียนข้อมูล และมี job รีเฟรชรายการ blacklist</span></li>
+        <li><b>04</b><span>บันทึกและติดตามการรัน job เพื่อให้รอบที่หายไปมองเห็นได้โดยไม่ต้องเปิดไฟล์ log</span></li>
+        <li><b>05</b><span>ย้าย secret และ endpoint ออกจากไฟล์ config ไปเก็บใน key store ที่จัดการให้</span></li>
+        <li><b>06</b><span>Service ที่แยกชั้น API / application / domain / infrastructure พร้อมโปรเจกต์ unit test และบันทึกการตัดสินใจทางสถาปัตยกรรม</span></li>
+        <li><b>07</b><span>ทดสอบโหลด endpoint ที่โดนหนักที่สุดด้วย thread plan ของ JMeter แล้วเขียนรายงานผลไว้ ไม่ใช่บอกปากเปล่าว่ารับได้</span></li>
+      </ol>
+    </div>
+    <p class="scope"><span class="label">ขอบเขต</span>Job ตั้งเวลา 12 ตัวและตัวรับ message bus 3 ตัวใน API ของระบบหนึ่ง อีก 4 job ในอีกระบบ และ service .NET 8 สองตัวที่แยกชั้นแบบเดียวกันสี่ชั้น พร้อมโปรเจกต์เทสต์และบันทึกการตัดสินใจของตัวเอง</p>
+  </article>
+
+  <article class="band edge" data-keep>
+    <div class="wrap chapter">
+      <div class="chapter-no"><b>04</b><span>Member experience</span></div>
+      <div class="chapter-grid">
+        <div>
+          <h3>Mini-app ใน LINE ที่การเรนเดอร์ครั้งแรกตัดสินว่าคนจะอยู่หรือไป</h3>
+          <p class="chapter-lede">สมาชิกไม่ได้ติดตั้งแอป เขาเปิด mini-app ใน LINE บ่อยครั้งบนเน็ตที่ไม่เร็ว บ่อยครั้งมาจากแบนเนอร์แคมเปญ และตัดสินใจภายในสองวินาทีแรก</p>
+        </div>
+        <div class="aside">
+          <span class="label">ปัญหา</span>
+          <p>การเปิด mini-app ครั้งแรกคือการแข่งกันของหลายอย่าง SDK ของแพลตฟอร์มต้อง init ให้เสร็จ โปรไฟล์ต้องได้มา session ต้องถูกสร้าง แล้วหน้าจอจึงจะรู้ว่าต้องแสดงอะไร ถ้าเรียงลำดับผิด สมาชิกจะเจอจอขาว หรือ spinner ที่ไม่หายไป หรือ loading สองตัวแย่งกันทำงาน</p>
+          <span class="label">ทำอย่างไร</span>
+          <p>ข้อความบนปุ่มและสถานะปิดใช้งานทุกจุดขับด้วย flag ที่ API ส่งมา เพื่อให้ app ไม่ต้องเดาเรื่องสิทธิ์เลย และ loading เป็น composable ตัวเดียว ไม่ใช่ boolean แยกตาม component</p>
+        </div>
+      </div>
+      <div class="built">
+        <p class="built-head">สิ่งที่ผมทำ</p>
+        <ol>
+          <li><b>01</b><span>ลำดับการเริ่มต้นที่แน่นอน มีเจ้าของสถานะ loading เพียงจุดเดียว และมีหน้ารอที่ชัดเจนระหว่างสมัครสมาชิกยังไม่เสร็จ</span></li>
+          <li><b>02</b><span>หน้าดูของรางวัล รายละเอียด การแลก และประวัติ พร้อมโค้ดคูปองแบบ QR และบาร์โค้ดที่มีเวลานับถอยหลัง</span></li>
+          <li><b>03</b><span>หน้าจอแต้มและระดับสมาชิก ทั้งยอดคงเหลือ ความคืบหน้าไปสู่ระดับถัดไป ข้อความเรื่องการรักษาระดับ และแต้มต้อนรับ</span></li>
+          <li><b>04</b><span>ภาษาไทยและอังกฤษครบทั้งระบบ รวมถึงข้อความ error และหน้าที่ยังไม่มีข้อมูล</span></li>
+          <li><b>05</b><span>App สำหรับพนักงานสาขา ค้นหาลูกค้า รองรับประเภทเอกสารยืนยันตัวตน แลกสิทธิ์ที่หน้าร้าน และสถานะที่ไม่หายเมื่อรีเฟรช</span></li>
+          <li><b>06</b><span>Back office ที่ทำจาก repository เปล่าไปจนถึง image ของ nginx และ workflow สำหรับ deploy</span></li>
+        </ol>
+      </div>
+      <p class="scope"><span class="label">ขอบเขต</span>App สมาชิกสามตัว app พนักงานหนึ่งตัว และ back office ที่สร้างใหม่ทั้งตัวในสามสัปดาห์ ทั้งหมดเป็น Vue 3 และรองรับสองภาษา</p>
+    </div>
+  </article>
+
+  <article class="wrap chapter edge" data-keep>
+    <div class="chapter-no"><b>05</b><span>Fulfillment &amp; integration</span></div>
+    <div class="chapter-grid">
+      <div>
+        <h3>เมื่อของรางวัลเป็นของจริง หรือข้อมูลมาจากระบบของคนอื่น</h3>
+        <p class="chapter-lede">คูปองดิจิทัลจบที่โค้ด แต่ของรางวัลที่จับต้องได้ต้องไปถึงมือคน และธุรกรรมที่ทำให้ได้แต้มมักเกิดในระบบที่ผมไม่ได้เป็นเจ้าของ</p>
+      </div>
+      <div class="aside">
+        <span class="label">ปัญหา</span>
+        <p>การส่งของจริงเพิ่มสถานะเป็นสองเท่า ทั้งที่อยู่หรือสาขา ของที่อาจหมด พัสดุที่อาจตีกลับ และสถานะที่สมาชิกจะถามซ้ำๆ ส่วนการรับข้อมูลเข้ามีปัญหาตรงข้าม คือไฟล์จากพาร์ตเนอร์ที่เราแก้ไม่ได้ มาทุกคืน และบางคืนก็ผิด</p>
+        <span class="label">ทำอย่างไร</span>
+        <p>คำตอบจากระบบต้นทางถือเป็นข้อกล่าวอ้าง ไม่ใช่ความจริง สถานะการเข้าร่วมตัดสินจากบันทึกความคืบหน้าของลูกค้าเอง และการเรียกข้ามระบบยืนยันตัวตนในนามตัวเอง ไม่ส่งต่อ token ของผู้เรียก</p>
+      </div>
+    </div>
+    <div class="built">
+      <p class="built-head">สิ่งที่ผมทำ</p>
+      <ol>
+        <li><b>01</b><span>Flow ของรางวัลจริงที่ครอบทั้งการส่งตามที่อยู่ การรับที่สาขา และสถานะการจัดส่งที่สมาชิกกับ back office อ่านค่าเดียวกัน</span></li>
+        <li><b>02</b><span>ข้อมูลการจัดส่งพร้อมการนำเข้าเลขติดตาม และสต็อกของรางวัลที่มีคลัง ซีเรียล และการโอนย้าย</span></li>
+        <li><b>03</b><span>การอ่านไฟล์ธุรกรรมและไฟล์ย้ายข้อมูลสมาชิกจากพาร์ตเนอร์ทุกคืน โดยมีคู่มือคอลัมน์เก็บไว้ข้างโค้ด</span></li>
+        <li><b>04</b><span>ตัวเชื่อม marketplace สำหรับ Shopee, Lazada, TikTok Shop และ LINE MyShop ที่ใช้แกนเดียวกัน ทั้งการเชื่อมด้วย OAuth การเซ็นคำขอ และการซิงก์คำสั่งซื้อกับสินค้า</span></li>
+        <li><b>05</b><span>Service ที่รวมเนื้อหาจาก CMS เข้ากับความคืบหน้าของลูกค้าแต่ละคน แทนที่จะเชื่อมุมมองของ feed ต้นทางว่าใครเข้าร่วมอะไร</span></li>
+      </ol>
+    </div>
+    <figure data-keep>
+      <div class="plate">
+        <img src="img/fulfillment.png" alt="กล่องรายละเอียดการจัดส่ง มีแท็บข้อมูล ที่อยู่ และการขนส่ง แสดงเลขอ้างอิงธุรกรรม ของรางวัล จำนวน และแต้มที่ใช้">
+        <img src="img/inventory-stock.png" alt="กล่องจัดการสต็อก มีโหมดสต็อก กลยุทธ์การตัดออกแบบ FIFO ยอดคงเหลือ และช่องหมายเหตุ">
+      </div>
+      <figcaption>
+        <span class="fig-no">Fig. 6</span>
+        <span class="fig-text">ข้อมูลการจัดส่งหนึ่งรายการ กับสต็อกที่อยู่ข้างหลัง ของหมดสต็อกคือเหตุผลที่การแลกถูกปฏิเสธบ่อยที่สุด</span>
+      </figcaption>
+    </figure>
+    <figure data-keep>
+      <div class="diagram"><svg viewBox="0 0 900 250" role="img" aria-label="หลังผ่านด่านตรวจสิทธิ์ การแลกแยกเป็นสองเส้น เส้นดิจิทัลออกโค้ดจาก template ส่วนเส้นของจริงรับที่อยู่หรือสาขาที่รับของ กันสต็อก สร้างข้อมูลจัดส่งพร้อมเลขติดตาม แล้วรายงานสถานะการจัดส่งกลับไปให้สมาชิก">
+            <defs><marker id="b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a958a"></path></marker></defs>
+            <g fill="none" stroke="#c9c4b9" stroke-width="1.2">
+              <rect x="8" y="94" width="150" height="52" rx="2" stroke="#448cf7" stroke-width="1.6"></rect>
+              <rect x="220" y="20" width="164" height="48" rx="2"></rect>
+              <rect x="430" y="20" width="180" height="48" rx="2"></rect>
+              <rect x="220" y="104" width="164" height="48" rx="2"></rect>
+              <rect x="430" y="104" width="180" height="48" rx="2"></rect>
+              <rect x="656" y="104" width="236" height="48" rx="2"></rect>
+              <rect x="430" y="182" width="180" height="48" rx="2" stroke-dasharray="4 3"></rect>
+              <rect x="656" y="182" width="236" height="48" rx="2"></rect>
+            </g>
+            <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="12.5" font-weight="500">
+              <text x="24" y="116">ด่านตรวจสิทธิ์</text>
+              <text x="236" y="42">ของรางวัลดิจิทัล</text>
+              <text x="446" y="42">ออกโค้ด</text>
+              <text x="236" y="126">ของรางวัลจริง</text>
+              <text x="446" y="126">ที่อยู่หรือสาขา</text>
+              <text x="672" y="126">ข้อมูลจัดส่ง + เลขติดตาม</text>
+              <text x="446" y="204">กันสต็อก</text>
+              <text x="672" y="204">สถานะการจัดส่ง</text>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10.5">
+              <text x="24" y="134">ผ่านแล้ว</text>
+              <text x="236" y="60">code template</text>
+              <text x="446" y="60">QR / barcode, countdown</text>
+              <text x="236" y="144">stock-backed</text>
+              <text x="446" y="144">delivery or pickup</text>
+              <text x="672" y="144">tracking import, back office</text>
+              <text x="446" y="222">warehouse, serial</text>
+              <text x="672" y="222">ค่าเดียวกันทั้งสมาชิกและพนักงาน</text>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" marker-end="url(#b4)" fill="none">
+              <polyline points="158,110 190,110 190,44 214,44"></polyline>
+              <polyline points="158,130 190,130 190,128 214,128"></polyline>
+              <line x1="384" y1="44" x2="424" y2="44"></line>
+              <line x1="384" y1="128" x2="424" y2="128"></line>
+              <line x1="610" y1="128" x2="650" y2="128"></line>
+              <polyline points="746,152 746,168 890,168 890,206 886,206"></polyline>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#b4)" fill="none">
+              <line x1="520" y1="152" x2="520" y2="178"></line>
+            </g>
+          </svg></div>
+      <figcaption>
+        <span class="fig-no">Fig. 7</span>
+        <span class="fig-text">เส้นดิจิทัลจบที่โค้ด ส่วนเส้นของจริงต้องเก็บที่อยู่ การกันสต็อก ข้อมูลการจัดส่ง และสถานะที่สมาชิกจะถามถึง</span>
+      </figcaption>
+    </figure>
+    <p class="scope"><span class="label">ขอบเขต</span>การแลกทั้งแบบของจริงและดิจิทัลในระบบหนึ่ง การอ่านไฟล์จากพาร์ตเนอร์ทุกคืนในอีกระบบ และช่องทาง marketplace สี่ช่องที่อยู่บนแกนตัวเชื่อมเดียวกัน</p>
+  </article>
+
+  <article class="band edge" data-keep>
+    <div class="wrap chapter">
+      <div class="chapter-no"><b>06</b><span>Multi-tenant delivery</span></div>
+      <div class="chapter-grid">
+        <div>
+          <h3>แกนเดียว หลายแบรนด์ และเอกสารที่สร้างตัวเองใหม่ได้</h3>
+          <p class="chapter-lede">ทุกระบบใช้ back office แกนกลางร่วมกัน 16 โมดูล ได้แก่ ของรางวัล สต็อก การจัดส่ง รายงาน แบนเนอร์ บทความ แบบสำรวจและควิซ กิจกรรมจับรางวัล ดีลจำกัดเวลา blacklist แท็ก เอกสาร การจัดการข้อมูล การเชื่อมแต้มกับผู้ให้บริการมือถือ สิทธิ์และบัญชีผู้ใช้ แล้วแต่ละแบรนด์จึงค่อยแยกทางกัน</p>
+        </div>
+        <div class="aside">
+          <span class="label">ปัญหา</span>
+          <p>โค้ดที่ใช้ร่วมกันหมายความว่าการแก้จุดหนึ่งอาจช่วยหกแบรนด์หรือพังหกแบรนด์ และทีมธุรกิจที่ใช้โมดูลเหล่านี้จริงไม่มีคู่มือที่ใช้งานได้ คำอธิบายพฤติกรรมของระบบมีอยู่ที่เดียวคือซอร์สโค้ด ซึ่งพวกเขาอ่านไม่ได้</p>
+          <span class="label">ทำอย่างไร</span>
+          <p>เพราะเครื่องมือนี้ mock ทุกการเรียก API และสร้าง session ของตัวเอง มันจึงไม่ต้องใช้ environment ไม่ต้องใช้รหัสผ่าน และไม่ต้องใช้ข้อมูลจริง ซึ่งเป็นเหตุผลเดียวกันที่ทำให้ภาพหน้าจอในหน้านี้เผยแพร่ได้</p>
+        </div>
+      </div>
+      <div class="built">
+        <p class="built-head">สิ่งที่ผมทำ</p>
+        <ol>
+          <li><b>01</b><span>งานฟีเจอร์ในแกนกลางและใน library .NET ที่หลายระบบใช้ร่วมกัน โดยแยกความต่างด้วย config ต่อแบรนด์ ไม่ใช่แยกโค้ดต่อแบรนด์</span></li>
+          <li><b>02</b><span>เพิ่มโมดูลใหม่ทั้งโมดูล (blacklist) ตั้งแต่หน้าจอ back office ไปถึง API และ job รีเฟรช cache</span></li>
+          <li><b>03</b><span>เครื่องมือสร้างเอกสาร รัน back office ที่ build แล้วบน API ที่ mock ทั้งหมดใน headless browser เดินตามรายการหน้าจอที่กำหนด แล้วแคปภาพทุกหน้า</span></li>
+          <li><b>04</b><span>คู่มือภาษาธุรกิจครบทั้ง 16 โมดูล ที่ย้อนกลับไปหาโค้ดต้นทางของแต่ละหัวข้อได้</span></li>
+        </ol>
+      </div>
+      <p class="scope"><span class="label">ขอบเขต</span>16 โมดูลที่ใช้ร่วมกัน API ของสี่ระบบที่อยู่บน library กลางชุดเดียวกัน และชุดเอกสาร 16 คู่มือที่มีภาพหน้าจอสร้างอัตโนมัติครบทุกหน้า</p>
+    </div>
+  </article>
+</section>
+
+<section id="cases" class="edge">
+  <div class="wrap cases-head">
+    <div class="sec-head">
+      <h2>กรณีศึกษา</h2>
+      <p>สามปัญหาที่ส่วนน่าสนใจอยู่ที่การตัดสินใจ ไม่ใช่ที่โค้ด</p>
+    </div>
+  </div>
+  <div class="wrap cases-list">
+    <article class="case" data-keep>
+      <div class="case-grid">
+        <div>
+          <p class="case-no">Case 01</p>
+          <h3>สอง service คำถามธุรกิจเดียวกัน แต่ได้คำตอบไม่เหมือนกัน</h3>
+        </div>
+        <div class="beats">
+          <div class="beat"><span>สถานการณ์</span><p>Service รายงานและ service loyalty ตอบคำถามเดียวกันว่า &ldquo;สมาชิกคนนี้มีรายการแต้มอะไรบ้าง&rdquo; โดยแต่ละฝ่ายมี SQL ที่เขียนด้วยมือของตัวเอง เขียนห่างกันหลายเดือนโดยคนละคน</p></div>
+          <div class="beat"><span>ข้อจำกัด</span><p>ทั้งสองใช้งานอยู่จริงแล้ว และรายงานจะเปลี่ยนไปเรียก API ของ loyalty ตรงๆ ไม่ได้ เพราะต้องดึงข้อมูลจำนวนมากกว่าที่ endpoint นั้นถูกออกแบบมาให้ตอบ</p></div>
+          <div class="beat"><span>การตัดสินใจ</span><p>ให้ service loyalty เป็นแหล่งความจริงเดียวของนิยามนี้ และถือว่า SQL ของรายงานเป็นสำเนาที่ต้องพิสูจน์ได้ว่าตรงกับต้นฉบับ ทั้งเงื่อนไขการกรองแถว การเรียงลำดับ ความหมายของวันที่ และป้ายที่แสดง ไม่ใช่การพัฒนาแยกกันอีกชุด</p></div>
+          <div class="beat result"><span>ผลลัพธ์</span><p>สองคำตอบกระทบยอดกันได้ และความเพี้ยนที่สะสมมาถูกแก้ทีละจุดโดยเทียบกับต้นฉบับ วันที่ยกเลิกและวันที่คืนรายการอ่านจากฟิลด์ที่ถูกต้อง ตัดคอลัมน์สถานะที่ทำให้เข้าใจผิดออก แสดงชื่อแคมเปญแทนรหัสภายใน และเรียงลำดับกิจกรรมให้ตรงกับสรุปของ loyalty</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" data-keep>
+      <div class="case-grid">
+        <div>
+          <p class="case-no">Case 02</p>
+          <h3>รายงานที่ไม่มีใครเปิดได้ จากคำขอที่ไม่มีใครรอไหว</h3>
+        </div>
+        <div class="beats">
+          <div class="beat"><span>สถานการณ์</span><p>ทีมธุรกิจต้องการข้อมูลระดับรายการธุรกรรมในช่วงวันที่กว้าง เมื่อสร้างสดตอนกดปุ่ม คำขอค้าง connection ไว้จนหมดเวลา และเมื่อสร้างสำเร็จ ไฟล์ที่ได้ก็ใหญ่เกินกว่าจะใช้งานได้</p></div>
+          <div class="beat"><span>ข้อจำกัด</span><p>คนที่ขอไม่ใช่สายเทคนิคและจะไม่กดลองใหม่เมื่อล้มเหลว สิ่งที่จะมาแทนการสร้างสดต้องเป็นอะไรที่เขาสั่งไว้ เดินไปทำอย่างอื่น แล้วกลับมาดูได้</p></div>
+          <div class="beat"><span>การตัดสินใจ</span><p>เปลี่ยนคำขอให้เป็นใบสั่ง ไม่ใช่การทำงาน ส่งเข้าคิว ให้ worker ที่ตั้งเวลาไว้สร้างโดยถือ distributed lock แบ่งผลลัพธ์ตามจำนวนแถวสูงสุดที่ตั้งค่าไว้ บีบอัด แล้วแสดงความคืบหน้าและปุ่มดาวน์โหลดในรายการประวัติ</p></div>
+          <div class="beat result"><span>ผลลัพธ์</span><p>คำขอตอบกลับทันทีและช่วงวันที่กว้างสร้างเสร็จ หลังจากนั้นการแบ่งไฟล์ตามจำนวนแถวถูกบังคับใช้กับทุกไฟล์ที่รายงานสร้าง ไม่ใช่เฉพาะไฟล์แรก และไฟล์รวมหลายกิจกรรมถูกจัดโครงใหม่เป็นสรุปหนึ่งไฟล์บวกไฟล์ธุรกรรมแยกตามกิจกรรม เพื่อให้คนอ่านเปิดเฉพาะส่วนที่ต้องการได้</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" data-keep>
+      <div class="case-grid">
+        <div>
+          <p class="case-no">Case 03</p>
+          <h3>จอขาวที่เกิดกับคนอื่นเท่านั้น</h3>
+        </div>
+        <div class="beats">
+          <div class="beat"><span>สถานการณ์</span><p>Mini-app ที่เพิ่งเปิดใช้เปิดขึ้นมาเป็นจอขาวหรือ spinner ที่ไม่หายไปเป็นบางครั้ง ซึ่งเกิดยากมากบนเครื่องของทีมพัฒนา แต่เกิดตลอดกับสมาชิกที่เข้ามาจากลิงก์แคมเปญ</p></div>
+          <div class="beat"><span>ข้อจำกัด</span><p>จุดที่ล้มอยู่ในขั้นเริ่มต้นของ SDK แพลตฟอร์ม จึงทำซ้ำบนเบราว์เซอร์เดสก์ท็อปไม่ได้ และสมาชิกที่กดออกไปไม่ทิ้ง error ไว้เลย เหลือแค่ยอด conversion ที่ตกลง</p></div>
+          <div class="beat"><span>การตัดสินใจ</span><p>เลิกมองว่า loading เป็น boolean ของแต่ละ component กำหนดลำดับการเริ่มต้นให้แน่นอนหนึ่งชุด คือ init, หาตัวตน, สร้าง session, แล้วจึง route โดยมีเจ้าของสถานะ loading จุดเดียว และมีหน้ารอที่ชัดเจนสำหรับกรณีที่บัญชีสมาชิกยังสร้างไม่เสร็จ</p></div>
+          <div class="beat result"><span>ผลลัพธ์</span><p>สถานะจอขาวกลายเป็นสถานะที่มีชื่อเรียก สมาชิกที่เข้ามากลางขั้นตอนสมัคร จะเห็นหน้ารอที่คลี่คลายตัวเองได้ แทนที่จะเห็นแอปที่ดูเหมือนพัง</p></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="practice" class="band edge">
+  <div class="wrap block">
+    <div class="sec-head">
+      <h2>วิธีทำงาน</h2>
+      <p>นิสัยที่รอดจากเดดไลน์มาได้ ซึ่งเป็นบททดสอบเดียวที่วัดได้จริง</p>
+    </div>
+    <div class="pairs">
+      <div class="pair">
+        <h3>ผลรีวิวคืองานที่ต้องทำ ไม่ใช่เรื่องที่ต้องเถียง</h3>
+        <p>Pull request หนึ่งกลับมาพร้อมข้อค้นพบยี่สิบกว่าข้อ ผมเคลียร์หมดในสองรอบ ไล่ตามระดับความรุนแรง ระดับวิกฤตและสำคัญก่อน แล้วจึงที่เหลือ</p>
+      </div>
+      <div class="pair">
+        <h3>ประวัติการแก้ที่อธิบายตัวเองได้</h3>
+        <p>การเปลี่ยนแปลงหนึ่งครั้งควรบอกได้ว่าทำอะไรและทำไม คนที่มาเจอมันในอีกปีไม่ควรต้องเดา และคนนั้นมักเป็นตัวผมเอง</p>
+      </div>
+      <div class="pair">
+        <h3>วินิจฉัยก่อนตัดสินใจ</h3>
+        <p>เวลาอะไรพังเฉพาะบน production ผมใส่ log เพิ่มอย่างตั้งใจ ตั้งชื่อให้รู้ว่าเป็นของชั่วคราว ใช้ตอบคำถามเดียว เช่น ความยาวของ query string หรือ id ที่ไม่ตรงกัน แล้วถอดออก</p>
+      </div>
+      <div class="pair">
+        <h3>Workaround เอาไปแทน ไม่ใช่เอาไปจดไว้</h3>
+        <p>การแฮ็กด้วย environment variable เพื่อเลี่ยงปัญหา config ของ object storage ถูกเปลี่ยนเป็นการ bind config ตามมาตรฐานของ framework ทันทีที่รู้สาเหตุที่แท้จริง</p>
+      </div>
+      <div class="pair">
+        <h3>เขียนไว้ในที่ที่คนจะหาเจอ</h3>
+        <p>บันทึกการตัดสินใจวางไว้ข้าง service เอกสาร API และ data model วางไว้ข้างกัน สเปกของตัวเชื่อมอัปเดตให้ตรงกับของที่ทำจริง และคู่มือภาษาธุรกิจสำหรับคนที่ใช้ผลิตภัณฑ์นี้ทำงาน</p>
+      </div>
+      <div class="pair">
+        <h3>Migration ที่รันซ้ำได้</h3>
+        <p>สคริปต์ migration ฐานข้อมูลเขียนให้รันซ้ำได้ไม่เกิดผลข้างเคียง และกำหนดขอบเขต solution ที่ deploy ให้ build ส่งออกไปเฉพาะสิ่งที่ควรส่ง</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack" class="edge">
+  <div class="wrap block">
+    <div class="sec-head">
+      <h2>เทคโนโลยีที่ใช้</h2>
+      <p>สิ่งที่ผมส่งมอบงานจริงด้วย ไม่ใช่รายการทุกอย่างที่เคยอ่านผ่าน</p>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-item">
+        <h3>Front end</h3>
+        <p>Vue 3 แบบ composition API, TypeScript, Vite, Pinia, Vue Router, vue-i18n (ไทย / อังกฤษ) ชุด component: Vant, Quasar, admin template ที่ใช้ Vuetify, Tailwind CSS, Sass การเชื่อม LINE mini-app (LIFF), การสร้าง QR และบาร์โค้ด, แผนที่, ตัวแก้ไขข้อความแบบ rich text, ทัวร์แนะนำการใช้งาน</p>
+      </div>
+      <div class="stack-item">
+        <h3>Back end</h3>
+        <p>C# บน .NET 8, ASP.NET Core ทั้งแบบ controller และแบบ endpoint, MediatR, Entity Framework Core และ Dapper ใช้ควบคู่กัน, การตั้งเวลาด้วย Quartz, Hangfire, distributed lock, Serilog การสร้างไฟล์ spreadsheet และไฟล์บีบอัด, client แบบ OAuth และการเซ็นคำขอ</p>
+      </div>
+      <div class="stack-item">
+        <h3>ข้อมูลและโครงสร้างพื้นฐาน</h3>
+        <p>SQL Server และ PostgreSQL, stored procedure และตารางสรุปสำหรับงานรายงาน, การดูแล index, Redis, Azure Service Bus, Azure Key Vault, Azure Blob Storage, AWS S3 และ SNS, การแลกเปลี่ยนไฟล์ผ่าน SFTP</p>
+      </div>
+      <div class="stack-item">
+        <h3>การส่งมอบและคุณภาพ</h3>
+        <p>Git แบบ trunk และ feature branch, Azure Pipelines, GitHub Actions, Jenkins, Docker, nginx โปรเจกต์ unit test, Playwright สำหรับการแคปภาพอัตโนมัติ, JMeter สำหรับทดสอบโหลด, Postman collection, บันทึกการตัดสินใจทางสถาปัตยกรรม</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div>
+        <h2>ติดต่อ</h2>
+        <p class="contact-intro">ยินดีเล่ารายละเอียดเพิ่มเติมทุกหัวข้อข้างต้น รวมถึงส่วนที่เขียนลงในหน้านี้ไม่ได้</p>
+      </div>
+      <div class="contact-rows">
+        <div><span class="label">อีเมล</span><a class="val" href="mailto:nuttasit.sensed@gmail.com">nuttasit.sensed@gmail.com</a></div>
+        <div><span class="label">โทรศัพท์</span><a class="val" href="tel:+66858830335">085-883-0335</a></div>
+        <div><span class="label">ที่อยู่</span><span class="val">กรุงเทพมหานคร ประเทศไทย</span></div>
+      </div>
+    </div>
+    <p class="colophon">จัดทำเดือนสิงหาคม 2026 ไม่มีการระบุชื่อนายจ้าง ลูกค้า หรือผลิตภัณฑ์ และไม่มีซอร์สโค้ดอยู่ในหน้านี้ ภาพหน้าจอทุกภาพมาจาก environment ภายในที่รันด้วยข้อมูลสมมติ</p>
+  </div>
+</section>
+</body>
+</html>

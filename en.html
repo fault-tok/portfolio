@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loyalty Platform Engineering</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap">
+
+<style>
+  /* Implements the "Portfolio UI redesign" canvas: a committed single-theme
+     editorial layout on warm white with a blue-grey alternating band. One
+     family throughout (Noto Sans Thai) with weight and size carrying the
+     hierarchy, since the canvas's serif display face was dropped. Every colour
+     is a literal from the design, so the page holds on either host ground. */
+  :root {
+    --page: #ffffff;
+    --band: #f7f9fc;
+    --ink: #1c1a17;
+    --ink-strong: #3c3931;
+    --ink-2: #5f5c55;
+    --ink-3: #8b877e;
+    --rule: #e4e1da;
+    --rule-band: #dfe4ea;
+    --rule-row: #efece6;
+    --accent: #448cf7;
+    --link: #1a66cc;
+    --accent-pale: #a8c9f5;
+    --dark: #141b26;
+    --dark-ink: #f2f5f8;
+    --dark-2: #9fabbb;
+    --dark-3: #8595a8;
+    --dark-rule: #2b3644;
+    --dark-hover: #9ec6fb;
+
+    --sans: "Noto Sans Thai", system-ui, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection { background: #dbeafe; }
+
+  a { color: var(--link); text-decoration: none; }
+  a:hover, a:focus-visible { color: var(--ink); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  img, svg { max-width: 100%; }
+
+  /* ---------- shell ---------- */
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  .band { background: var(--band); }
+  .edge { border-top: 1px solid var(--rule); }
+
+  /* ---------- sticky header ---------- */
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: saturate(150%) blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .topbar > .wrap {
+    height: 58px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  .who { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+
+  .who-name {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .who-role {
+    font-size: 12.5px;
+    color: var(--ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topnav { display: flex; align-items: center; gap: 22px; }
+  .topnav a { font-size: 13px; color: var(--ink-2); }
+  .topnav a:hover, .topnav a:focus-visible { color: var(--accent); }
+
+  @media (max-width: 860px) {
+    .topnav a:not(.lang-a) { display: none; }
+  }
+
+  .lang {
+    display: inline-flex;
+    border: 1px solid #d8d4cc;
+    border-radius: 2px;
+    overflow: hidden;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+  }
+
+  .lang > * { padding: 4px 9px; }
+  .lang .on { background: var(--ink); color: #ffffff; }
+  .lang a { color: var(--ink-2); background: #ffffff; }
+  .lang a:hover, .lang a:focus-visible { color: var(--accent); }
+
+  /* ---------- shared type ---------- */
+
+  .eyebrow {
+    margin: 0 0 26px;
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  h1 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(38px, 5.4vw, 68px);
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    margin: 0;
+    max-width: 19ch;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(28px, 3.4vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.022em;
+    margin: 0;
+    text-wrap: balance;
+  }
+
+  .sec-head {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 48px;
+    align-items: end;
+  }
+
+  .sec-head p {
+    margin: 0;
+    font-size: 16px;
+    color: var(--ink-2);
+    max-width: 52ch;
+  }
+
+  .label {
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  /* ---------- hero ---------- */
+
+  .hero { padding-top: 88px; padding-bottom: 64px; }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 44px;
+    margin-top: 44px;
+    align-items: start;
+  }
+
+  .hero-lede {
+    margin: 0;
+    font-size: 20px;
+    line-height: 1.6;
+    color: var(--ink-strong);
+    max-width: 46ch;
+  }
+
+  .note {
+    border-top: 2px solid var(--accent);
+    padding-top: 14px;
+    max-width: 44ch;
+  }
+
+  .note p:last-child {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+  }
+
+  .note .label { display: block; margin: 0 0 8px; }
+
+  /* ---------- at a glance ---------- */
+
+  .glance {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 48px;
+    align-items: start;
+    padding-top: 64px;
+    padding-bottom: 64px;
+  }
+
+  .glance-head { max-width: 34ch; }
+  .glance-head h2 { font-size: 30px; line-height: 1.2; letter-spacing: -0.02em; margin: 0 0 12px; }
+  .glance-head p { margin: 0; font-size: 15.5px; color: var(--ink-2); }
+
+  .facts { margin: 0; display: grid; }
+
+  .facts > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 20px;
+    padding: 13px 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .facts > div:last-child { border-bottom: 1px solid var(--rule); }
+
+  .facts dt { font-size: 15.5px; color: var(--ink-2); }
+
+  .facts dd {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 17px;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .facts dd.long { font-size: 15px; font-weight: 500; }
+
+  /* ---------- figures ---------- */
+
+  figure { margin: 0; }
+
+  .diagram {
+    border: 1px solid var(--rule);
+    background: var(--band);
+    padding: 24px;
+    overflow-x: auto;
+  }
+
+  .diagram.tall { padding: 28px 24px; }
+
+  .band .diagram { border-color: var(--rule-band); background: var(--page); }
+
+  .diagram svg { width: 100%; min-width: 760px; height: auto; display: block; }
+
+  figcaption {
+    display: flex;
+    gap: 14px;
+    margin-top: 14px;
+    max-width: 78ch;
+  }
+
+  .fig-no {
+    flex: none;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--link);
+    padding-top: 3px;
+  }
+
+  .fig-text {
+    font-family: var(--sans);
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: var(--ink-2);
+  }
+
+  .plate {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    gap: 20px;
+  }
+
+  .plate img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border: 1px solid var(--rule);
+    background: var(--page);
+  }
+
+  .band .plate img { border-color: var(--rule-band); }
+
+  /* ---------- capability chapters ---------- */
+
+  .chapter { padding-top: 56px; padding-bottom: 64px; }
+
+  .chapter-no {
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .chapter-no b {
+    font-family: var(--sans);
+    font-size: 44px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .chapter-no span {
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .chapter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 48px;
+    align-items: start;
+  }
+
+  .chapter h3 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: clamp(24px, 2.6vw, 32px);
+    line-height: 1.22;
+    letter-spacing: -0.02em;
+    margin: 0 0 20px;
+    max-width: 24ch;
+    text-wrap: balance;
+  }
+
+  .chapter-lede {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.7;
+    color: var(--ink-strong);
+    max-width: 48ch;
+  }
+
+  .aside {
+    border-left: 1px solid var(--rule);
+    padding-left: 28px;
+  }
+
+  .band .aside { border-left-color: var(--rule-band); }
+
+  .aside .label { display: block; margin: 0 0 8px; }
+  .aside p { margin: 0 0 22px; font-size: 15.5px; line-height: 1.75; color: var(--ink-2); }
+  .aside p:last-child { margin-bottom: 0; }
+
+  .built { margin-top: 40px; }
+
+  .built-head {
+    margin: 0 0 16px;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 8px;
+  }
+
+  .built ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+    gap: 4px 40px;
+  }
+
+  .built li {
+    display: flex;
+    gap: 14px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--rule-row);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .band .built li { border-bottom-color: var(--rule-band); }
+
+  .built li b {
+    flex: none;
+    color: var(--accent-pale);
+    font-family: var(--sans);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .chapter figure { margin-top: 44px; }
+  .chapter figure + figure { margin-top: 40px; }
+
+  .scope {
+    margin: 36px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--ink-2);
+    max-width: 88ch;
+  }
+
+  .band .scope { border-top-color: var(--rule-band); }
+  .scope .label { margin-right: 10px; }
+
+  /* ---------- case studies ---------- */
+
+  .cases-head { padding-top: 72px; padding-bottom: 24px; }
+  .cases-list { padding-bottom: 72px; }
+
+  .case { border-top: 1px solid var(--rule); padding: 36px 0; }
+  .case:last-child { border-bottom: 1px solid var(--rule); }
+
+  .case-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 44px;
+    align-items: start;
+  }
+
+  .case-no {
+    margin: 0 0 12px;
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    color: var(--link);
+  }
+
+  .case h3 {
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 26px;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin: 0;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+
+  .beats { display: grid; gap: 20px; }
+
+  .beat {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 18px;
+    align-items: baseline;
+  }
+
+  .beat > span { font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+  .beat > p { margin: 0; font-size: 15.5px; line-height: 1.75; }
+
+  .beat.result > span { color: var(--ink); }
+  .beat.result > p { font-weight: 500; color: var(--ink); font-size: 16.5px; line-height: 1.7; }
+
+  @media (max-width: 560px) {
+    .beat { grid-template-columns: 1fr; gap: 6px; }
+  }
+
+  /* ---------- practice + stack ---------- */
+
+  .block { padding-top: 72px; padding-bottom: 72px; }
+  .block .sec-head { margin-bottom: 36px; }
+
+  .pairs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+    gap: 0 48px;
+  }
+
+  .pair { padding: 20px 0; border-top: 1px solid var(--rule-band); }
+
+  .pair h3 {
+    margin: 0 0 6px;
+    font-family: var(--sans);
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .pair p { margin: 0; font-size: 15.5px; line-height: 1.7; color: var(--ink-2); }
+
+  .stack-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 0 48px;
+  }
+
+  .stack-item { padding: 22px 0; border-top: 1px solid var(--rule); }
+
+  .stack-item h3 {
+    margin: 0 0 8px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--link);
+  }
+
+  .stack-item p { margin: 0; font-size: 15.5px; line-height: 1.75; color: var(--ink-strong); }
+
+  /* ---------- contact ---------- */
+
+  .contact {
+    border-top: 1px solid var(--rule);
+    background: var(--dark);
+    color: var(--dark-ink);
+  }
+
+  .contact > .wrap { padding-top: 72px; padding-bottom: 56px; }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 48px;
+    align-items: start;
+  }
+
+  .contact h2 { color: #ffffff; margin: 0 0 14px; }
+  .contact-intro { margin: 0; font-size: 16px; line-height: 1.7; color: var(--dark-2); max-width: 44ch; }
+
+  .contact-rows { display: grid; }
+
+  .contact-rows > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-top: 1px solid var(--dark-rule);
+  }
+
+  .contact-rows > div:last-child { border-bottom: 1px solid var(--dark-rule); }
+
+  .contact-rows span.label { color: var(--dark-3); }
+
+  .contact-rows .val {
+    font-weight: 500;
+    font-size: 16.5px;
+    color: var(--dark-ink);
+    text-align: right;
+  }
+
+  .contact-rows a.val:hover, .contact-rows a.val:focus-visible { color: var(--dark-hover); }
+
+  .colophon {
+    margin: 48px 0 0;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--dark-3);
+    max-width: 88ch;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation: none !important; transition: none !important; }
+  }
+
+  @media print {
+    [data-print-hide] { display: none !important; }
+    [data-keep] { break-inside: avoid; page-break-inside: avoid; }
+    body { font-size: 11pt; }
+    .hero { padding-top: 0; }
+    .contact { background: #ffffff; color: var(--ink); }
+    .contact h2, .contact .val { color: var(--ink); }
+    .contact-intro, .colophon, .contact-rows span.label { color: var(--ink-2); }
+    .contact-rows > div { border-color: var(--rule); }
+  }
+</style>
+</head>
+<body>
+<header class="topbar" data-print-hide>
+  <div class="wrap">
+    <div class="who">
+      <span class="who-name">Nuttasit Sensed</span>
+      <span class="who-role">Full-stack engineer</span>
+    </div>
+    <nav class="topnav">
+      <a href="#glance">At a glance</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#cases">Case studies</a>
+      <a href="#stack">Stack</a>
+      <a href="#contact">Contact</a>
+      <span class="lang">
+        <span class="on">EN</span>
+        <a class="lang-a" href="th.html" data-lang-link="th">TH</a>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<section class="wrap hero">
+  <p class="eyebrow">Engineering portfolio &middot; 2023&ndash;2026</p>
+  <h1>Loyalty programmes, built from the member&rsquo;s screen down to the nightly job</h1>
+  <div class="hero-grid">
+    <p class="hero-lede">I build enterprise loyalty and CRM systems, and I work across the whole of one. The mini-app a member opens in LINE. The back office a marketing team runs the programme from. The .NET services that decide what a member has earned and may redeem. The batch jobs and reports the business gets measured on.</p>
+    <div class="note">
+      <span class="label">A note on what is not here</span>
+      <p>The code belongs to my employer, so I have kept clients, brands and product names off this page, and there is no source code in it. Where I need to tell one piece of work from another I call them Programme A, B and C. The screens are real screens, captured from an internal environment that runs entirely on mock data.</p>
+    </div>
+  </div>
+</section>
+
+<section id="glance" class="band edge">
+  <div class="wrap glance">
+    <div class="glance-head">
+      <h2>At a glance</h2>
+      <p>Three loyalty programmes, four surfaces each, and the shared services underneath them.</p>
+    </div>
+    <dl class="facts">
+      <div><dt>Years on loyalty platforms</dt><dd>3 &nbsp;(2023&ndash;2026)</dd></div>
+      <div><dt>Loyalty programmes delivered</dt><dd>3</dd></div>
+      <div><dt>Surfaces per programme</dt><dd class="long">member app &middot; staff app &middot; back office &middot; API</dd></div>
+      <div><dt>Shared platform services</dt><dd>3</dd></div>
+      <div><dt>Modules in the shared back office</dt><dd>16</dd></div>
+      <div><dt>Marketplace channels integrated</dt><dd>4</dd></div>
+      <div><dt>Every screen ships in</dt><dd>Thai and English</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="shape" class="edge">
+  <div class="wrap block">
+    <div class="sec-head" style="margin-bottom:40px">
+      <h2 style="max-width:22ch">The shape of the work</h2>
+      <p>Each programme is a different brand on the same skeleton. Knowing where a change belongs in that skeleton, and what it will cost in the three other surfaces, is most of the job.</p>
+    </div>
+    <figure data-keep>
+      <div class="diagram tall"><svg viewBox="0 0 900 396" role="img" aria-label="Three client surfaces call one API layer, which reads and writes a relational database, a cache, object storage, a message bus and an SFTP drop; scheduled jobs run beside the API.">
+            <defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"></path></marker></defs>
+            <g fill="none" stroke="#c9c4b9" stroke-width="1.2">
+              <rect x="8" y="34" width="176" height="54" rx="2"></rect>
+              <rect x="8" y="106" width="176" height="54" rx="2"></rect>
+              <rect x="8" y="178" width="176" height="54" rx="2"></rect>
+              <rect x="316" y="34" width="230" height="198" rx="2" stroke="#448cf7" stroke-width="1.6"></rect>
+              <rect x="316" y="266" width="230" height="54" rx="2" stroke-dasharray="4 3"></rect>
+              <rect x="678" y="34" width="214" height="50" rx="2"></rect>
+              <rect x="678" y="94" width="214" height="50" rx="2"></rect>
+              <rect x="678" y="154" width="214" height="50" rx="2"></rect>
+              <rect x="678" y="214" width="214" height="50" rx="2"></rect>
+              <rect x="678" y="266" width="214" height="54" rx="2" stroke-dasharray="4 3"></rect>
+            </g>
+            <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="13" font-weight="500">
+              <text x="24" y="57">Member mini-app</text>
+              <text x="24" y="129">Staff app</text>
+              <text x="24" y="201">Back office</text>
+              <text x="694" y="56">Relational database</text>
+              <text x="694" y="116">Cache</text>
+              <text x="694" y="176">Object storage</text>
+              <text x="694" y="236">Message bus</text>
+              <text x="694" y="290">SFTP / file drop</text>
+              <text x="332" y="294">Scheduled jobs</text>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10.5">
+              <text x="24" y="75">in LINE &middot; Vue 3</text>
+              <text x="24" y="147">branch staff &middot; Vue 3</text>
+              <text x="24" y="219">marketing team &middot; Vue 3</text>
+              <text x="694" y="74">members, points, privileges</text>
+              <text x="694" y="134">blacklist, hot lookups</text>
+              <text x="694" y="194">report files, images</text>
+              <text x="694" y="254">report + event queues</text>
+              <text x="694" y="307">partner transaction files</text>
+              <text x="332" y="311">tier &middot; rollup &middot; notify &middot; index</text>
+            </g>
+            <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="14.5" font-weight="600" text-anchor="middle">
+              <text x="431" y="62">.NET API layer</text>
+            </g>
+            <g fill="#5f5c55" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="11" text-anchor="middle">
+              <text x="431" y="92">auth &amp; access role</text>
+              <text x="431" y="116">points &amp; tier</text>
+              <text x="431" y="140">privilege &amp; redemption</text>
+              <text x="431" y="164">inventory &amp; fulfillment</text>
+              <text x="431" y="188">report request</text>
+              <text x="431" y="212">notification</text>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" marker-end="url(#a1)" fill="none" color="#9a958a">
+              <line x1="184" y1="61" x2="310" y2="88"></line>
+              <line x1="184" y1="133" x2="310" y2="133"></line>
+              <line x1="184" y1="205" x2="310" y2="178"></line>
+              <line x1="546" y1="59" x2="672" y2="59"></line>
+              <line x1="546" y1="119" x2="672" y2="119"></line>
+              <line x1="546" y1="179" x2="672" y2="179"></line>
+              <line x1="546" y1="239" x2="672" y2="239"></line>
+              <line x1="672" y1="293" x2="550" y2="293"></line>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a1)" fill="none" color="#9a958a">
+              <line x1="431" y1="236" x2="431" y2="262"></line>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10">
+              <text x="212" y="66">HTTPS</text>
+              <text x="212" y="128">HTTPS</text>
+              <text x="212" y="222">HTTPS</text>
+              <text x="609" y="52" text-anchor="middle">read / write</text>
+              <text x="609" y="112" text-anchor="middle">get / invalidate</text>
+              <text x="609" y="172" text-anchor="middle">put / signed read</text>
+              <text x="609" y="232" text-anchor="middle">publish</text>
+              <text x="611" y="286" text-anchor="middle">nightly pull</text>
+            </g>
+          </svg></div>
+      <figcaption>
+        <span class="fig-no">Fig. 1</span>
+        <span class="fig-text">One programme, four surfaces, one API layer. The dashed row runs without anyone clicking: tier and rollup recalculation, report queues, expiry notices, index maintenance.</span>
+      </figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="capabilities" class="edge">
+  <div class="wrap" style="padding-top:72px">
+    <div class="sec-head">
+      <h2>Capabilities</h2>
+      <p>Grouped by what I can do, not by who I did it for. Six chapters, each with the decision that shaped it.</p>
+    </div>
+  </div>
+
+  <article class="wrap chapter edge" data-keep style="margin-top:44px">
+    <div class="chapter-no"><b>01</b><span>Loyalty domain</span></div>
+    <div class="chapter-grid">
+      <div>
+        <h3>Points, tiers, privileges and the rules that gate a redemption</h3>
+        <p class="chapter-lede">Every programme sells the same promise. Earn something, become someone, redeem something. Every programme encodes it differently.</p>
+      </div>
+      <div class="aside">
+        <span class="label">The problem</span>
+        <p>Redemption is where the rules pile up. Is the member&rsquo;s tier high enough, does their segment qualify, is there stock left, has the per-person limit been reached, is the code still valid, is the balance sufficient? Answer any of those in the client app and the programme is one screenshot away from a dispute.</p>
+        <span class="label">How</span>
+        <p>The API decides eligibility and returns it as explicit flags, so the member app renders a decision instead of making one. Tier and transaction rollups are recalculated by scheduled jobs, off the request path.</p>
+      </div>
+    </div>
+    <div class="built">
+      <p class="built-head">What I built</p>
+      <ol>
+        <li><b>01</b><span>Reward catalogues with bilingual content, staged publishing and category trees</span></li>
+        <li><b>02</b><span>Eligibility conditions driven by tier and by member segment tag</span></li>
+        <li><b>03</b><span>Tier progression with maintain, upgrade and campaign-scoped rules</span></li>
+        <li><b>04</b><span>Balance, progress and &ldquo;why can&rsquo;t I redeem this&rdquo; states on the member side</span></li>
+        <li><b>05</b><span>Manual point adjustment for support staff, with an auditable history</span></li>
+        <li><b>06</b><span>Reward stock: warehouses, serial codes, transfers and a removal strategy</span></li>
+      </ol>
+    </div>
+    <figure data-keep>
+      <div class="plate">
+        <img src="img/privilege-form.png" alt="A five-step privilege wizard with tabs for information, image, tag, criteria and payload; bilingual name fields and a rich-text terms editor.">
+        <img src="img/privilege-catalog.png" alt="A reward catalogue table listing rewards with type, category, reference code and active status.">
+      </div>
+      <figcaption>
+        <span class="fig-no">Fig. 2</span>
+        <span class="fig-text">Creating a reward, and the catalogue it lands in. Five steps, content in both languages, stock assigned, terms per language.</span>
+      </figcaption>
+    </figure>
+    <figure data-keep>
+      <div class="diagram"><svg viewBox="0 0 900 254" role="img" aria-label="Transactions are ingested and converted into points; a nightly job evaluates tier and either upgrades, maintains or downgrades the member; the resulting tier feeds the eligibility gate that a redemption must pass.">
+            <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a958a"></path></marker></defs>
+            <g fill="none" stroke="#c9c4b9" stroke-width="1.2">
+              <rect x="8" y="30" width="150" height="52" rx="2"></rect>
+              <rect x="198" y="30" width="150" height="52" rx="2"></rect>
+              <rect x="388" y="30" width="164" height="52" rx="2" stroke-dasharray="4 3"></rect>
+              <rect x="592" y="12" width="140" height="38" rx="2"></rect>
+              <rect x="592" y="62" width="140" height="38" rx="2"></rect>
+              <rect x="592" y="112" width="140" height="38" rx="2"></rect>
+              <rect x="356" y="180" width="210" height="52" rx="2" stroke="#448cf7" stroke-width="1.6"></rect>
+              <rect x="592" y="180" width="290" height="52" rx="2"></rect>
+            </g>
+            <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="13" font-weight="500">
+              <text x="24" y="52">Transaction in</text>
+              <text x="214" y="52">Points earned</text>
+              <text x="404" y="52">Tier evaluation</text>
+              <text x="606" y="36">Upgraded</text>
+              <text x="606" y="86">Maintained</text>
+              <text x="606" y="136">Downgraded</text>
+              <text x="372" y="202">Eligibility gate</text>
+              <text x="606" y="202">Redemption</text>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10.5">
+              <text x="24" y="70">scan, file drop, API</text>
+              <text x="214" y="70">balance + expiry</text>
+              <text x="404" y="70">nightly job</text>
+              <text x="372" y="220">tier &middot; tag &middot; limit &middot; stock</text>
+              <text x="606" y="220">code issued, or blocked with a reason</text>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" marker-end="url(#a2)" fill="none">
+              <line x1="158" y1="56" x2="192" y2="56"></line>
+              <line x1="348" y1="56" x2="382" y2="56"></line>
+              <line x1="552" y1="50" x2="586" y2="34"></line>
+              <line x1="552" y1="56" x2="586" y2="81"></line>
+              <line x1="552" y1="62" x2="586" y2="128"></line>
+              <line x1="566" y1="206" x2="586" y2="206"></line>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a2)" fill="none">
+              <polyline points="662,150 662,166 470,166 470,176"></polyline>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10">
+              <text x="470" y="162" text-anchor="middle">current tier feeds the gate</text>
+            </g>
+          </svg></div>
+      <figcaption>
+        <span class="fig-no">Fig. 3</span>
+        <span class="fig-text">Everything converges on the eligibility gate. It is the only place a redemption can be refused, and it refuses with a reason the app can show.</span>
+      </figcaption>
+    </figure>
+    <p class="scope"><span class="label">Scope</span>Three programmes, each with its own tier and privilege rules. Catalogue and conditions in the back office, eligibility in the API, balance and progress on the member&rsquo;s screen, tier and rollup recalculation in nightly jobs.</p>
+  </article>
+
+  <article class="band edge" data-keep>
+    <div class="wrap chapter">
+      <div class="chapter-no"><b>02</b><span>Reporting at volume</span></div>
+      <div class="chapter-grid">
+        <div>
+          <h3>Reports that finish, split and stay honest</h3>
+          <p class="chapter-lede">Loyalty programmes are audited on their reports. A marketing team asks for every point transaction in a date range. Finance asks the same question a different way and expects the two answers to match.</p>
+        </div>
+        <div class="aside">
+          <span class="label">The problem</span>
+          <p>Generated inline, a wide date range holds a request open until it times out, and a single spreadsheet grows past what the recipient can open. Worse, when two services answer the same business question with two hand-written queries, they drift, and nobody can say which number is right.</p>
+          <span class="label">How</span>
+          <p>Requests go onto a message bus and are drained by a scheduled worker holding a distributed lock, so two instances never generate the same report twice. The requesting user comes from the auth claim, never from the request body.</p>
+        </div>
+      </div>
+      <div class="built">
+        <p class="built-head">What I built</p>
+        <ol>
+          <li><b>01</b><span>A queued pipeline: the request returns immediately, a worker generates, the requester downloads from a history list with live progress</span></li>
+          <li><b>02</b><span>Output split into multiple files at a configurable maximum row count, applied to every file a report emits</span></li>
+          <li><b>03</b><span>Multi-sheet archives restructured into one summary plus one transaction file per activity</span></li>
+          <li><b>04</b><span>Generator selection by a stable report code, so adding a report is registration rather than another branch in a switch</span></li>
+          <li><b>05</b><span>File and archive names built to be read by a person, with empty filter segments left out</span></li>
+          <li><b>06</b><span>Failure classification and cleanup jobs, so a stuck report reports itself</span></li>
+        </ol>
+      </div>
+      <figure data-keep>
+        <div class="plate">
+          <img src="img/report-request.png" alt="A report screen with a list of available reports on the left and a filter panel with a generate button on the right.">
+          <img src="img/report-queue.png" alt="A report history table showing report name, filter date range, last update, progress percentage, status dot and a download action.">
+        </div>
+        <figcaption>
+          <span class="fig-no">Fig. 4</span>
+          <span class="fig-text">Asking for a report, and watching it come back. Same screen, two tabs.</span>
+        </figcaption>
+      </figure>
+      <figure data-keep>
+        <div class="diagram"><svg viewBox="0 0 900 330" role="img" aria-label="A back-office request is published to a queue and drained by a worker holding a distributed lock; the worker queries once, builds a workbook, splits it at a maximum row count and zips it, uploads the archive to object storage, and reports progress and status onto a history row that serves the download; a failure is classified rather than lost.">
+              <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a958a"></path></marker></defs>
+              <g fill="none" stroke="#c9c4b9" stroke-width="1.2">
+                <rect x="8" y="20" width="190" height="56" rx="2"></rect>
+                <rect x="258" y="20" width="160" height="56" rx="2"></rect>
+                <rect x="478" y="20" width="190" height="56" rx="2" stroke="#448cf7" stroke-width="1.6"></rect>
+                <rect x="724" y="20" width="168" height="56" rx="2" stroke-dasharray="4 3"></rect>
+                <rect x="258" y="126" width="410" height="80" rx="2"></rect>
+                <rect x="724" y="138" width="168" height="56" rx="2"></rect>
+                <rect x="8" y="250" width="250" height="62" rx="2"></rect>
+                <rect x="478" y="250" width="414" height="62" rx="2"></rect>
+              </g>
+              <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="13" font-weight="500">
+                <text x="24" y="42">Report request</text>
+                <text x="274" y="42">Queue</text>
+                <text x="494" y="42">Locked worker</text>
+                <text x="740" y="42">Failure classifier</text>
+                <text x="274" y="150">Generate</text>
+                <text x="740" y="160">Object storage</text>
+                <text x="24" y="274">History row</text>
+                <text x="494" y="274">Download</text>
+              </g>
+              <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10.5">
+                <text x="24" y="60">back office, filters</text>
+                <text x="274" y="60">message bus</text>
+                <text x="494" y="60">distributed lock</text>
+                <text x="740" y="60">stuck reports itself</text>
+                <text x="274" y="172">query once, build workbook</text>
+                <text x="274" y="190">split at max rows, then zip</text>
+                <text x="740" y="178">archive + sheets</text>
+                <text x="24" y="294">progress %, status, last update</text>
+                <text x="494" y="294">named for a human, empty filters omitted</text>
+              </g>
+              <g stroke="#9a958a" stroke-width="1.2" marker-end="url(#a3)" fill="none">
+                <line x1="198" y1="48" x2="252" y2="48"></line>
+                <line x1="418" y1="48" x2="472" y2="48"></line>
+                <line x1="573" y1="76" x2="573" y2="122"></line>
+                <line x1="668" y1="166" x2="718" y2="166"></line>
+                <line x1="808" y1="194" x2="808" y2="246"></line>
+                <polyline points="254,166 133,166 133,246"></polyline>
+                <line x1="258" y1="281" x2="472" y2="281"></line>
+              </g>
+              <g stroke="#9a958a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a3)" fill="none">
+                <line x1="668" y1="48" x2="718" y2="48"></line>
+              </g>
+              <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10">
+                <text x="225" y="41" text-anchor="middle">publish</text>
+                <text x="445" y="41" text-anchor="middle">drain</text>
+                <text x="693" y="41" text-anchor="middle">fails</text>
+                <text x="581" y="104">run</text>
+                <text x="693" y="159" text-anchor="middle">upload</text>
+                <text x="816" y="224">signed read</text>
+                <text x="193" y="159" text-anchor="middle">status + progress</text>
+                <text x="365" y="274" text-anchor="middle">when ready</text>
+              </g>
+            </svg></div>
+        <figcaption>
+          <span class="fig-no">Fig. 5</span>
+          <span class="fig-text">The request comes back in milliseconds. The file is built once, under a lock, and the only thing left to wait on is a progress number.</span>
+        </figcaption>
+      </figure>
+      <p class="scope"><span class="label">Scope</span>One reporting service, plus the report modules inside two programme back offices. Report types ranging from a single-sheet export to a multi-file archive, and the queue, worker and download history behind all of them.</p>
+    </div>
+  </article>
+
+  <article class="wrap chapter edge" data-keep>
+    <div class="chapter-no"><b>03</b><span>Backend &amp; system design</span></div>
+    <div class="chapter-grid">
+      <div>
+        <h3>.NET services, scheduled work, and the things that only break at 2&nbsp;a.m.</h3>
+        <p class="chapter-lede">Most of a loyalty platform&rsquo;s real work happens when nobody is watching. Tier recalculation, expiry notices, partner file ingestion, index maintenance.</p>
+      </div>
+      <div class="aside">
+        <span class="label">The problem</span>
+        <p>Background work fails quietly. A job that skipped a night, a cache that never invalidated, a query that slowed as an index fragmented. Each one shows up first as a business complaint, not as an alert.</p>
+        <span class="label">How</span>
+        <p>Read-heavy lookups go through a cache with explicit invalidation, not a time-to-live guess. Long operations move off the request path entirely. Cron expressions and timeouts are configuration, so operations can retune without a deploy.</p>
+      </div>
+    </div>
+    <div class="built">
+      <p class="built-head">What I built</p>
+      <ol>
+        <li><b>01</b><span>Scheduled jobs on a Quartz host: tier and transaction recalculation, privilege expiry and summary notifications, tag and partner-point import, database health checks, index maintenance</span></li>
+        <li><b>02</b><span>Message-bus consumers for report generation and event logging</span></li>
+        <li><b>03</b><span>Cache invalidation on write, and a job that refreshes the blacklist lookup</span></li>
+        <li><b>04</b><span>Job run logging and tracking, so a missed run is visible without reading a log file</span></li>
+        <li><b>05</b><span>Secrets and endpoints moved out of config files into a managed key store</span></li>
+        <li><b>06</b><span>Layered services (API, application, domain, infrastructure) with unit tests and architecture decision records</span></li>
+        <li><b>07</b><span>Load testing of the busiest endpoints with a JMeter thread plan, written up rather than reported as &ldquo;it held up&rdquo;</span></li>
+      </ol>
+    </div>
+    <p class="scope"><span class="label">Scope</span>Twelve scheduled jobs and three message-bus consumers in one programme&rsquo;s API, four more jobs in another, and two .NET&nbsp;8 services built to the same four-layer shape with their own test projects and decision records.</p>
+  </article>
+
+  <article class="band edge" data-keep>
+    <div class="wrap chapter">
+      <div class="chapter-no"><b>04</b><span>Member experience</span></div>
+      <div class="chapter-grid">
+        <div>
+          <h3>Mini-apps inside LINE, where the first paint decides whether anyone stays</h3>
+          <p class="chapter-lede">Members do not install an app. They open a mini-app inside LINE, often on a slow connection, often from a campaign banner, and judge it in the first two seconds.</p>
+        </div>
+        <div class="aside">
+          <span class="label">The problem</span>
+          <p>A mini-app cold start is a race. The platform SDK has to initialise, the profile has to resolve, the session has to be established, and only then does the page know what to show. Get the ordering wrong and the member sees a blank screen, a spinner that never clears, or two loading states fighting each other.</p>
+          <span class="label">How</span>
+          <p>Every button label and disabled state follows a flag the API returns, so the app never guesses eligibility. Loading is one composable, not a boolean per component.</p>
+        </div>
+      </div>
+      <div class="built">
+        <p class="built-head">What I built</p>
+        <ol>
+          <li><b>01</b><span>A deterministic startup sequence with a single owner of loading state, and an explicit waiting page while registration finishes</span></li>
+          <li><b>02</b><span>Reward browsing, detail, redemption and history, with coupon codes as QR and barcode on a countdown</span></li>
+          <li><b>03</b><span>Tier and points surfaces: balance, progress towards the next tier, maintenance wording, welcome points</span></li>
+          <li><b>04</b><span>Thai and English throughout, including error and empty states</span></li>
+          <li><b>05</b><span>A staff app for branch employees: customer lookup, identity type handling, in-branch redemption, state that survives a refresh</span></li>
+          <li><b>06</b><span>A back office taken from an empty repository through to an nginx image and a deployment workflow</span></li>
+        </ol>
+      </div>
+      <p class="scope"><span class="label">Scope</span>Three member apps, one staff app, and a back office built from scratch in three weeks. All Vue 3, all bilingual.</p>
+    </div>
+  </article>
+
+  <article class="wrap chapter edge" data-keep>
+    <div class="chapter-no"><b>05</b><span>Fulfillment &amp; integration</span></div>
+    <div class="chapter-grid">
+      <div>
+        <h3>When the reward is a physical object, or the data comes from somebody else</h3>
+        <p class="chapter-lede">A digital coupon ends at the code. A physical reward has to reach a person, and the transactions that earn it usually originate in a system I do not own.</p>
+      </div>
+      <div class="aside">
+        <span class="label">The problem</span>
+        <p>Physical fulfillment doubles the state machine: an address or a branch, stock that can run out, a shipment that can be returned, a status the member keeps asking about. Inbound integration brings the opposite problem, a partner feed you cannot fix, arriving nightly, sometimes wrong.</p>
+        <span class="label">How</span>
+        <p>Upstream answers are treated as claims, not truth. Joined-state is resolved from the customer&rsquo;s own progress records, and a service-to-service call authenticates as itself rather than forwarding the caller&rsquo;s token.</p>
+      </div>
+    </div>
+    <div class="built">
+      <p class="built-head">What I built</p>
+      <ol>
+        <li><b>01</b><span>A physical privilege flow covering delivery to an address, pickup at a branch, and a delivery status the member and the back office read the same way</span></li>
+        <li><b>02</b><span>Shipment records with tracking import, and reward stock with warehouses, serials and transfers</span></li>
+        <li><b>03</b><span>Nightly ingestion of partner transaction and member-migration files from a file drop, with the column guides kept next to the code</span></li>
+        <li><b>04</b><span>Marketplace adapters for Shopee, Lazada, TikTok Shop and LINE MyShop sharing one core: OAuth connect, request signing, order and product synchronisation</span></li>
+        <li><b>05</b><span>An aggregation service that joins content from a CMS with each customer&rsquo;s own progress, instead of trusting the upstream feed&rsquo;s view of who joined what</span></li>
+      </ol>
+    </div>
+    <figure data-keep>
+      <div class="plate">
+        <img src="img/fulfillment.png" alt="A fulfillment detail dialog with information, address and shipping tabs, showing transaction reference, reward, quantity and points.">
+        <img src="img/inventory-stock.png" alt="A manage-stock dialog with stock mode, a FIFO removal strategy, quantity balance and a note field.">
+      </div>
+      <figcaption>
+        <span class="fig-no">Fig. 6</span>
+        <span class="fig-text">A fulfillment record and the stock behind it. Running out of stock is the most common reason a redemption gets refused.</span>
+      </figcaption>
+    </figure>
+    <figure data-keep>
+      <div class="diagram"><svg viewBox="0 0 900 250" role="img" aria-label="After passing the eligibility gate a redemption splits into two paths: a digital path issuing a code from a template, and a physical path that takes an address or a pickup branch, reserves stock, creates a shipment with tracking and reports a delivery status back to the member.">
+            <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#9a958a"></path></marker></defs>
+            <g fill="none" stroke="#c9c4b9" stroke-width="1.2">
+              <rect x="8" y="94" width="150" height="52" rx="2" stroke="#448cf7" stroke-width="1.6"></rect>
+              <rect x="220" y="20" width="164" height="48" rx="2"></rect>
+              <rect x="430" y="20" width="180" height="48" rx="2"></rect>
+              <rect x="220" y="104" width="164" height="48" rx="2"></rect>
+              <rect x="430" y="104" width="180" height="48" rx="2"></rect>
+              <rect x="656" y="104" width="236" height="48" rx="2"></rect>
+              <rect x="430" y="182" width="180" height="48" rx="2" stroke-dasharray="4 3"></rect>
+              <rect x="656" y="182" width="236" height="48" rx="2"></rect>
+            </g>
+            <g fill="#1c1a17" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="13" font-weight="500">
+              <text x="24" y="116">Eligibility gate</text>
+              <text x="236" y="42">Digital reward</text>
+              <text x="446" y="42">Code issued</text>
+              <text x="236" y="126">Physical reward</text>
+              <text x="446" y="126">Address or branch</text>
+              <text x="672" y="126">Shipment + tracking</text>
+              <text x="446" y="204">Stock reserved</text>
+              <text x="672" y="204">Delivery status</text>
+            </g>
+            <g fill="#8b877e" font-family="Noto Sans Thai, system-ui, sans-serif" font-size="10.5">
+              <text x="24" y="134">passed</text>
+              <text x="236" y="60">code template</text>
+              <text x="446" y="60">QR / barcode, countdown</text>
+              <text x="236" y="144">stock-backed</text>
+              <text x="446" y="144">delivery or pickup</text>
+              <text x="672" y="144">tracking import, back office</text>
+              <text x="446" y="222">warehouse, serial</text>
+              <text x="672" y="222">same value for member and staff</text>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" marker-end="url(#a4)" fill="none">
+              <polyline points="158,110 190,110 190,44 214,44"></polyline>
+              <polyline points="158,130 190,130 190,128 214,128"></polyline>
+              <line x1="384" y1="44" x2="424" y2="44"></line>
+              <line x1="384" y1="128" x2="424" y2="128"></line>
+              <line x1="610" y1="128" x2="650" y2="128"></line>
+              <polyline points="746,152 746,168 890,168 890,206 886,206"></polyline>
+            </g>
+            <g stroke="#9a958a" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#a4)" fill="none">
+              <line x1="520" y1="152" x2="520" y2="178"></line>
+            </g>
+          </svg></div>
+      <figcaption>
+        <span class="fig-no">Fig. 7</span>
+        <span class="fig-text">The digital path ends at a code. The physical path picks up an address, a stock reservation, a shipment and a status the member will ask about.</span>
+      </figcaption>
+    </figure>
+    <p class="scope"><span class="label">Scope</span>Physical and digital redemption in one programme, nightly partner file ingestion in another, and four marketplace channels behind a single shared adapter core.</p>
+  </article>
+
+  <article class="band edge" data-keep>
+    <div class="wrap chapter">
+      <div class="chapter-no"><b>06</b><span>Multi-tenant delivery</span></div>
+      <div class="chapter-grid">
+        <div>
+          <h3>One core, many brands, and documentation that regenerates itself</h3>
+          <p class="chapter-lede">The programmes share a back-office core of sixteen modules: rewards, inventory, fulfillment, reporting, banners, articles, surveys and quizzes, prize draws, flash deals, blacklist, tags, documents, data management, telco-point integration, access and accounts. Each brand then diverges.</p>
+        </div>
+        <div class="aside">
+          <span class="label">The problem</span>
+          <p>Shared code means a fix can help six brands or break them. And the business teams who operate these modules had no usable manual. The only description of behaviour was the source itself, which they cannot read.</p>
+          <span class="label">How</span>
+          <p>Because the harness mocks every API call and seeds its own session, it needs no environment, no credentials and no real data. That is also why the screenshots on this page could be published at all.</p>
+        </div>
+      </div>
+      <div class="built">
+        <p class="built-head">What I built</p>
+        <ol>
+          <li><b>01</b><span>Feature work inside the shared core and the shared .NET libraries several programmes depend on, with per-brand configuration rather than per-brand forks</span></li>
+          <li><b>02</b><span>A whole module (blacklist) added end to end, from back-office screens to API and a cache-refresh job</span></li>
+          <li><b>03</b><span>A documentation harness: the built back office runs against a fully mocked API in a headless browser, walks a scripted route list, and captures a screenshot per screen</span></li>
+          <li><b>04</b><span>Business-language manuals for all sixteen modules, each traceable back to the code paths it describes</span></li>
+        </ol>
+      </div>
+      <p class="scope"><span class="label">Scope</span>Sixteen shared modules, four programme APIs on the same common libraries, and a documentation set of sixteen manuals with a generated screenshot for every screen.</p>
+    </div>
+  </article>
+</section>
+
+<section id="cases" class="edge">
+  <div class="wrap cases-head">
+    <div class="sec-head">
+      <h2>Case studies</h2>
+      <p>Three problems where the interesting part was the decision, not the code.</p>
+    </div>
+  </div>
+  <div class="wrap cases-list">
+    <article class="case" data-keep>
+      <div class="case-grid">
+        <div>
+          <p class="case-no">Case 01</p>
+          <h3>Two services, one business question, two different answers</h3>
+        </div>
+        <div class="beats">
+          <div class="beat"><span>Situation</span><p>A reporting service and a loyalty service both answered &ldquo;what point transactions did this member have?&rdquo; Each had its own hand-written SQL, written months apart by different people.</p></div>
+          <div class="beat"><span>Constraint</span><p>Both were already in use. The report could not simply start calling the loyalty API, because it needs to stream far more rows than that endpoint is shaped to return.</p></div>
+          <div class="beat"><span>Decision</span><p>Make the loyalty service the single source of truth for the definition, and treat the report&rsquo;s SQL as a copy that has to be provably aligned to it: row filters, ordering, date semantics, displayed labels. Not an independent implementation.</p></div>
+          <div class="beat result"><span>Result</span><p>The two answers reconcile. The divergences that had accumulated were each corrected against the reference: void and cancel dates read from the right field, a misleading status column dropped, campaign names shown instead of internal ids, activity ordering matched to the loyalty summary.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" data-keep>
+      <div class="case-grid">
+        <div>
+          <p class="case-no">Case 02</p>
+          <h3>A report nobody could open, from a request nobody could wait for</h3>
+        </div>
+        <div class="beats">
+          <div class="beat"><span>Situation</span><p>Business users needed transaction-level exports over wide date ranges. Generated inline, the request held a connection until it timed out. When it did succeed, the spreadsheet was too large to be useful.</p></div>
+          <div class="beat"><span>Constraint</span><p>The people asking are not technical and will not retry a failure. Whatever replaced the inline path had to be something they could start, leave, and come back to.</p></div>
+          <div class="beat"><span>Decision</span><p>Make the request an order rather than an operation. Publish it to a queue, generate under a distributed lock in a scheduled worker, split the output at a configured maximum row count, archive it, and surface progress and the download in a history list.</p></div>
+          <div class="beat result"><span>Result</span><p>Requests return immediately and wide ranges complete. Row splitting then went to every file a report emits, not just the first, and multi-activity exports were restructured into one summary plus a transaction file per activity, so a reader can open the part they care about.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="case" data-keep>
+      <div class="case-grid">
+        <div>
+          <p class="case-no">Case 03</p>
+          <h3>The blank screen that only happened to other people</h3>
+        </div>
+        <div class="beats">
+          <div class="beat"><span>Situation</span><p>A newly launched mini-app intermittently opened to a blank screen, or a spinner that never cleared. It reproduced rarely on a developer&rsquo;s phone and constantly for members arriving from a campaign link.</p></div>
+          <div class="beat"><span>Constraint</span><p>The failure lives in the platform SDK&rsquo;s startup, so it cannot be reproduced in a desktop browser. Members who bounce leave no error behind, only a conversion drop.</p></div>
+          <div class="beat"><span>Decision</span><p>Stop treating loading as a per-component boolean. Give startup one deterministic order (initialise, resolve identity, establish session, then route) with a single owner of loading state, and an explicit waiting page for the case where the member&rsquo;s account is still being created.</p></div>
+          <div class="beat result"><span>Result</span><p>The blank state became a state with a name. A member arriving mid-registration now sees a waiting page that resolves itself, rather than an app that appears broken.</p></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section id="practice" class="band edge">
+  <div class="wrap block">
+    <div class="sec-head">
+      <h2>Ways of working</h2>
+      <p>Habits that survive a deadline, which is the only real test of one.</p>
+    </div>
+    <div class="pairs">
+      <div class="pair">
+        <h3>Review comments are work, not debate</h3>
+        <p>One pull request came back with twenty-odd findings. I cleared them in two passes, working by severity: critical and major first, then the rest.</p>
+      </div>
+      <div class="pair">
+        <h3>Change history that explains itself</h3>
+        <p>A change should say what it does and why. The person who finds it in a year should not have to guess, and that person is usually me.</p>
+      </div>
+      <div class="pair">
+        <h3>Diagnose before deciding</h3>
+        <p>When something only fails in production I add instrumentation on purpose, label it as temporary, use it to answer one question such as a query-string length or a mismatched identifier, and then take it out.</p>
+      </div>
+      <div class="pair">
+        <h3>Replace the workaround, do not document it</h3>
+        <p>An environment-variable hack around object-storage configuration got traded for the framework&rsquo;s standard configuration binding as soon as I understood why it was there.</p>
+      </div>
+      <div class="pair">
+        <h3>Write it down where it will be found</h3>
+        <p>Decision records next to the service, an API and data-model reference beside it, adapter specifications kept level with the implementation, and manuals in business language for the people who operate the product.</p>
+      </div>
+      <div class="pair">
+        <h3>Migrations you can run twice</h3>
+        <p>Database migration scripts written to be idempotent, and deployment solutions scoped so a build ships only what it should.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="stack" class="edge">
+  <div class="wrap block">
+    <div class="sec-head">
+      <h2>Stack</h2>
+      <p>What I have shipped with, not a list of everything I have read about.</p>
+    </div>
+    <div class="stack-grid">
+      <div class="stack-item">
+        <h3>Front end</h3>
+        <p>Vue 3 with the composition API, TypeScript, Vite, Pinia, Vue Router, vue-i18n (Thai and English). Component libraries: Vant, Quasar, Vuetify-based admin templates, Tailwind CSS, Sass. LINE mini-app (LIFF) integration, QR and barcode rendering, maps, rich-text editing, guided tours.</p>
+      </div>
+      <div class="stack-item">
+        <h3>Back end</h3>
+        <p>C# on .NET 8. ASP.NET Core with both controller-based and endpoint-based routing, MediatR, Entity Framework Core and Dapper side by side, Quartz scheduling, Hangfire, distributed locking, Serilog. Spreadsheet generation, archive assembly, OAuth clients and request signing.</p>
+      </div>
+      <div class="stack-item">
+        <h3>Data &amp; infrastructure</h3>
+        <p>SQL Server and PostgreSQL, stored procedures and aggregate tables for reporting, index maintenance, Redis, Azure Service Bus, Azure Key Vault, Azure Blob Storage, AWS S3 and SNS, SFTP file exchange.</p>
+      </div>
+      <div class="stack-item">
+        <h3>Delivery &amp; quality</h3>
+        <p>Git with trunk-and-feature branching, Azure Pipelines, GitHub Actions, Jenkins, Docker, nginx. Unit-test projects, Playwright for automated capture, JMeter for load testing, Postman collections, architecture decision records.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div>
+        <h2>Contact</h2>
+        <p class="contact-intro">Happy to walk through any of the above in more detail, including the parts I cannot put in writing here.</p>
+      </div>
+      <div class="contact-rows">
+        <div><span class="label">Email</span><a class="val" href="mailto:nuttasit.sensed@gmail.com">nuttasit.sensed@gmail.com</a></div>
+        <div><span class="label">Phone</span><a class="val" href="tel:+66858830335">+66 85 883 0335</a></div>
+        <div><span class="label">Location</span><span class="val">Bangkok, Thailand</span></div>
+      </div>
+    </div>
+    <p class="colophon">Prepared August 2026. No employer, client or product is named, and no source code appears here. Every screenshot comes from an internal environment running on mock data.</p>
+  </div>
+</section>
+</body>
+</html>
