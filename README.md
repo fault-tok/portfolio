@@ -1,7 +1,8 @@
 # Portfolio — Nuttasit Sensed
 
 An engineering portfolio covering three years of building enterprise loyalty and CRM
-platforms, published in English and Thai.
+platforms, and the products I have built and shipped on my own, published in English
+and Thai.
 
 **Read it:** [English](en.html) · [ภาษาไทย](th.html) — both pages carry a switch
 between the two, and the site root opens the English edition.
@@ -10,12 +11,11 @@ between the two, and the site root opens the English edition.
 
 ## What is not in here
 
-The code behind the work described in these pages belongs to my employer, so the pages
-name no employer, no client and no product, and contain none of that source code. Where
-one piece of work has to be distinguished from another it is called Programme A, B or C.
+Some of this work belongs to my employer and some of it is mine. Either way the pages
+name no employer, no client and no product of my own, and contain no source code.
 
-The screenshots are real screens, captured from an internal environment running entirely
-on mock data — no customer records, no client branding.
+The screenshots are real screens, captured from environments running entirely on mock
+data — no customer records, no branding, no live system was contacted to take them.
 
 ## Layout
 
@@ -23,7 +23,7 @@ on mock data — no customer records, no client branding.
 index.html      entry point, redirects to en.html
 en.html         the portfolio, English
 th.html         the portfolio, Thai
-img/            the six screenshots the pages use
+img/            the twelve screenshots the pages use
 src/            editable sources for both pages
 scripts/
   build.py      builds en.html and th.html from src/ + img/
@@ -51,7 +51,7 @@ makes them standalone.
   doing the work a second family would normally do.
 - Committed to a single light theme rather than following the reader's colour scheme, so
   every colour is a literal and the pages hold their appearance anywhere.
-- The seven diagrams are hand-authored inline SVG — no chart library, no runtime, no
+- The diagrams are hand-authored inline SVG — no chart library, no runtime, no
   external requests beyond the webfont.
 - Thai and English are set separately: the Thai pages use looser leading and no uppercase
   or wide tracking on labels, because Thai combining marks break under both.

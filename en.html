@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Loyalty Platform Engineering</title>
-<meta name="description" content="Three years of building enterprise loyalty and CRM platforms end to end: member mini-apps in LINE, back offices, .NET services, reporting pipelines and the nightly jobs behind them.">
+<meta name="description" content="Three years of building enterprise loyalty and CRM platforms end to end: member mini-apps in LINE, back offices, .NET services, reporting pipelines and the nightly jobs behind them, plus two products built and shipped solo.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap">
@@ -307,6 +307,15 @@
   }
 
   .band .plate img { border-color: var(--rule-band); }
+
+  /* Phone screenshots are 390px wide. Left in the ordinary plate grid they
+     would be stretched past their own resolution, so they keep close to their
+     natural size and sit centred instead. */
+  .plate.phone {
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 300px));
+    justify-content: center;
+    gap: 28px;
+  }
 
   /* ---------- capability chapters ---------- */
 
@@ -616,10 +625,10 @@
   <p class="eyebrow">Engineering portfolio &middot; 2023&ndash;2026</p>
   <h1>Loyalty programmes, built from the member&rsquo;s screen down to the nightly job</h1>
   <div class="hero-grid">
-    <p class="hero-lede">I build enterprise loyalty and CRM systems, and I work across the whole of one. The mini-app a member opens in LINE. The back office a marketing team runs the programme from. The .NET services that decide what a member has earned and may redeem. The batch jobs and reports the business gets measured on.</p>
+    <p class="hero-lede">I build enterprise loyalty and CRM systems, and I work across every layer of one: the mini-app a member opens in LINE, the back office a marketing team runs the programme from, the .NET services that decide what a member has earned and may redeem, and the batch jobs and reports the business is measured on.</p>
     <div class="note">
       <span class="label">A note on what is not here</span>
-      <p>The code belongs to my employer, so I have kept clients, brands and product names off this page, and there is no source code in it. Where I need to tell one piece of work from another I call them Programme A, B and C. The screens are real screens, captured from an internal environment that runs entirely on mock data.</p>
+      <p>Some of this work belongs to my employer and some of it is a product of my own. In both cases I have kept clients, brands and product names off this page, and there is no source code in it. The screens are real screens, captured from environments running entirely on mock data &mdash; no live system was contacted to take them.</p>
     </div>
   </div>
 </section>
@@ -628,7 +637,7 @@
   <div class="wrap glance">
     <div class="glance-head">
       <h2>At a glance</h2>
-      <p>Three loyalty programmes, four surfaces each, and the shared services underneath them.</p>
+      <p>Three loyalty programmes with four surfaces each, the shared services underneath them, and two products of my own.</p>
     </div>
     <dl class="facts">
       <div><dt>Years on loyalty platforms</dt><dd>3 &nbsp;(2023&ndash;2026)</dd></div>
@@ -637,6 +646,7 @@
       <div><dt>Shared platform services</dt><dd>3</dd></div>
       <div><dt>Modules in the shared back office</dt><dd>16</dd></div>
       <div><dt>Marketplace channels integrated</dt><dd>4</dd></div>
+      <div><dt>Products I own end to end</dt><dd>2</dd></div>
       <div><dt>Every screen ships in</dt><dd>Thai and English</dd></div>
     </dl>
   </div>
@@ -741,11 +751,11 @@
     <div class="chapter-grid">
       <div>
         <h3>Points, tiers, privileges and the rules that gate a redemption</h3>
-        <p class="chapter-lede">Every programme sells the same promise. Earn something, become someone, redeem something. Every programme encodes it differently.</p>
+        <p class="chapter-lede">Every programme sells the same promise: earn points, reach a tier, redeem a reward. Every programme encodes that promise differently.</p>
       </div>
       <div class="aside">
         <span class="label">The problem</span>
-        <p>Redemption is where the rules pile up. Is the member&rsquo;s tier high enough, does their segment qualify, is there stock left, has the per-person limit been reached, is the code still valid, is the balance sufficient? Answer any of those in the client app and the programme is one screenshot away from a dispute.</p>
+        <p>Redemption is where the rules pile up. Is the member&rsquo;s tier high enough, does their segment qualify, is there stock left, has the per-person limit been reached, is the code still valid, is the balance sufficient? If the client app answers any of them itself, a single wrong answer on a member&rsquo;s screen becomes a dispute the programme has to settle.</p>
         <span class="label">How</span>
         <p>The API decides eligibility and returns it as explicit flags, so the member app renders a decision instead of making one. Tier and transaction rollups are recalculated by scheduled jobs, off the request path.</p>
       </div>
@@ -834,7 +844,7 @@
         </div>
         <div class="aside">
           <span class="label">The problem</span>
-          <p>Generated inline, a wide date range holds a request open until it times out, and a single spreadsheet grows past what the recipient can open. Worse, when two services answer the same business question with two hand-written queries, they drift, and nobody can say which number is right.</p>
+          <p>Generated inline, a wide date range holds the request open until it times out, and the single spreadsheet it produces grows past what the recipient can open. The larger problem is consistency. When two services answer the same business question with two hand-written queries, the answers drift apart, and nobody can say which number is right.</p>
           <span class="label">How</span>
           <p>Requests go onto a message bus and are drained by a scheduled worker holding a distributed lock, so two instances never generate the same report twice. The requesting user comes from the auth claim, never from the request body.</p>
         </div>
@@ -931,11 +941,11 @@
     <div class="chapter-grid">
       <div>
         <h3>.NET services, scheduled work, and the things that only break at 2&nbsp;a.m.</h3>
-        <p class="chapter-lede">Most of a loyalty platform&rsquo;s real work happens when nobody is watching. Tier recalculation, expiry notices, partner file ingestion, index maintenance.</p>
+        <p class="chapter-lede">Most of a loyalty platform&rsquo;s real work happens when nobody is watching: tier recalculation, expiry notices, partner file ingestion and index maintenance.</p>
       </div>
       <div class="aside">
         <span class="label">The problem</span>
-        <p>Background work fails quietly. A job that skipped a night, a cache that never invalidated, a query that slowed as an index fragmented. Each one shows up first as a business complaint, not as an alert.</p>
+        <p>Background work fails quietly: a job that skipped a night, a cache that never invalidated, a query that slowed as an index fragmented. Each of them shows up first as a business complaint, not as an alert.</p>
         <span class="label">How</span>
         <p>Read-heavy lookups go through a cache with explicit invalidation, not a time-to-live guess. Long operations move off the request path entirely. Cron expressions and timeouts are configuration, so operations can retune without a deploy.</p>
       </div>
@@ -965,7 +975,7 @@
         </div>
         <div class="aside">
           <span class="label">The problem</span>
-          <p>A mini-app cold start is a race. The platform SDK has to initialise, the profile has to resolve, the session has to be established, and only then does the page know what to show. Get the ordering wrong and the member sees a blank screen, a spinner that never clears, or two loading states fighting each other.</p>
+          <p>A mini-app cold start is a race. The platform SDK has to initialise, the profile has to resolve, the session has to be established, and only then does the page know what to show. If the ordering is wrong, the member sees a blank screen, a spinner that never clears, or two loading states competing with each other.</p>
           <span class="label">How</span>
           <p>Every button label and disabled state follows a flag the API returns, so the app never guesses eligibility. Loading is one composable, not a boolean per component.</p>
         </div>
@@ -994,9 +1004,9 @@
       </div>
       <div class="aside">
         <span class="label">The problem</span>
-        <p>Physical fulfillment doubles the state machine: an address or a branch, stock that can run out, a shipment that can be returned, a status the member keeps asking about. Inbound integration brings the opposite problem, a partner feed you cannot fix, arriving nightly, sometimes wrong.</p>
+        <p>Physical fulfillment adds a second state machine on top of the digital one: an address or a branch to deliver to, stock that can run out, a shipment that can be returned, and a status the member keeps asking about. Inbound integration brings the opposite problem: a partner file that arrives nightly, that I cannot correct at source, and that is sometimes wrong.</p>
         <span class="label">How</span>
-        <p>Upstream answers are treated as claims, not truth. Joined-state is resolved from the customer&rsquo;s own progress records, and a service-to-service call authenticates as itself rather than forwarding the caller&rsquo;s token.</p>
+        <p>I treat an answer from an upstream system as a claim to be checked, not as fact. Whether a customer has joined something is resolved from that customer&rsquo;s own progress records, and a service-to-service call authenticates as itself rather than forwarding the caller&rsquo;s token.</p>
       </div>
     </div>
     <div class="built">
@@ -1082,9 +1092,9 @@
         </div>
         <div class="aside">
           <span class="label">The problem</span>
-          <p>Shared code means a fix can help six brands or break them. And the business teams who operate these modules had no usable manual. The only description of behaviour was the source itself, which they cannot read.</p>
+          <p>Shared code means that one fix can help six brands or break all six. The business teams who operate these modules also had no usable manual: the only description of the behaviour was the source itself, which they cannot read.</p>
           <span class="label">How</span>
-          <p>Because the harness mocks every API call and seeds its own session, it needs no environment, no credentials and no real data. That is also why the screenshots on this page could be published at all.</p>
+          <p>Rather than write the manuals by hand, I documented the modules from the product itself. The capture harness mocks every API call and seeds its own session, so it needs no environment, no credentials and no real data. That is also why the screenshots on this page could be published at all.</p>
         </div>
       </div>
       <div class="built">
@@ -1099,13 +1109,72 @@
       <p class="scope"><span class="label">Scope</span>Sixteen shared modules, four programme APIs on the same common libraries, and a documentation set of sixteen manuals with a generated screenshot for every screen.</p>
     </div>
   </article>
+
+  <article class="wrap chapter edge" data-keep>
+    <div class="chapter-no"><b>07</b><span>Product work I own end to end</span></div>
+    <div class="chapter-grid">
+      <div>
+        <h3>Two products taken from an empty repository to a running service, on my own time</h3>
+        <p class="chapter-lede">A multi-tenant booking platform for small service businesses, and a pharmacy tele-consultation service. I applied the same engineering approach as in my day job, without the support structure around it: no team to absorb a poor decision, no separate QA, and no one else to write the migrations.</p>
+      </div>
+      <div class="aside">
+        <span class="label">The problem</span>
+        <p>A single developer building for many small businesses cannot afford a copy of the system per customer, and cannot afford to learn what broke from the customer. Both problems are normally solved by having more people.</p>
+        <span class="label">How</span>
+        <p>One deployment serves every tenant, with per-shop credentials held as data rather than as configuration, so onboarding a business is a row and not a release. Everything the platform does to a customer&rsquo;s money or loyalty balance is recorded and reconcilable, because nobody else is going to notice it for me.</p>
+      </div>
+    </div>
+    <div class="built">
+      <p class="built-head">What I built</p>
+      <ol>
+        <li><b>01</b><span>A multi-tenant booking platform: one deployment for every business, each bringing its own messaging channel, with those credentials stored per shop in the database instead of the environment</span></li>
+        <li><b>02</b><span>Four applications around it, designed, written and released by me: a customer mini-app, a front-desk console, a REST API and a marketing site rendered at build time</span></li>
+        <li><b>03</b><span>A loyalty layer on top of booking: stamp campaigns with one timeline, rewards that outlive the campaign that issued them, manual adjustment with a trail, and a customer record the front desk can search</span></li>
+        <li><b>04</b><span>An audit layer: a global interceptor and exception filter record every mutation and every failed request into per-audience tables. Secrets are redacted before the write, and a monthly job archives the tables to object storage before deleting them</span></li>
+        <li><b>05</b><span>A pre-production acceptance suite of 341 cases across ten documents, one runner per document, and a status page generated from the actual run output rather than written by hand</span></li>
+        <li><b>06</b><span>A second product in the same shape: a tele-consultation service with one-time-password sign-in bound to a messaging identity, a consent gate, a multi-step intake form with a cascading Thai address picker, and a back office where staff review, price and track each case</span></li>
+        <li><b>07</b><span>Deployment per repository on a branch trigger, to a container host for the API and a static host for the front ends, with the result reported back into a chat channel whether it passed or failed</span></li>
+      </ol>
+    </div>
+    <figure data-keep>
+      <div class="plate">
+        <img src="img/booking-queue.png" alt="A booking list for one day with counts by status, a search and date filter, and rows showing reference, customer, service, staff member, time, total and status.">
+        <img src="img/slip-review.png" alt="A booking detail panel over the list, showing the customer, the services and total, their stamp progress, the uploaded transfer slip, and confirm and cancel actions.">
+      </div>
+      <figcaption>
+        <span class="fig-no">Fig. 8</span>
+        <span class="fig-text">The front desk&rsquo;s day, and the moment that decides a booking: the transfer slip beside everything else known about that customer, with one action to confirm and one to cancel.</span>
+      </figcaption>
+    </figure>
+    <figure data-keep>
+      <div class="plate">
+        <img src="img/stamp-campaign.png" alt="A stamp card settings screen with campaign start and end dates, a grace period for redeeming, the number of visits required, the reward type and value in both languages, and a live preview of what the customer sees.">
+        <img src="img/customer-stamps.png" alt="A customer detail panel showing visit count, total spent, average and last visit, stamp progress towards the next reward, and a history of past bookings with discounts applied.">
+      </div>
+      <figcaption>
+        <span class="fig-no">Fig. 9</span>
+        <span class="fig-text">One campaign window drives the whole loyalty feature, and the shop sees the customer&rsquo;s copy of it while editing. On the right, the same progress from the counter&rsquo;s side.</span>
+      </figcaption>
+    </figure>
+    <figure data-keep>
+      <div class="plate phone">
+        <img src="img/booking-mobile.png" alt="A mobile booking step showing a seven-day date strip, time slots grouped by morning, afternoon and evening with taken slots struck through, and a summary bar offering to spend a stamp reward.">
+        <img src="img/stamp-card-mobile.png" alt="A mobile stamp card showing six collected stamps, the reward earned and how long it can be used, which services count towards a stamp, and the terms.">
+      </div>
+      <figcaption>
+        <span class="fig-no">Fig. 10</span>
+        <span class="fig-text">The customer&rsquo;s two screens. Taken slots are struck through rather than hidden, because a grid that silently shrinks reads as a broken app rather than a busy shop.</span>
+      </figcaption>
+    </figure>
+    <p class="scope"><span class="label">Scope</span>Two products carried from an empty repository to a deployed environment. The booking platform is four applications over eight API modules and fifteen hand-written migrations, with a 341-case acceptance suite and its runner; the consultation service is three applications; and two marketing sites sit alongside them.</p>
+  </article>
 </section>
 
 <section id="cases" class="edge">
   <div class="wrap cases-head">
     <div class="sec-head">
       <h2>Case studies</h2>
-      <p>Three problems where the interesting part was the decision, not the code.</p>
+      <p>Four problems where the interesting part was the decision, not the code.</p>
     </div>
   </div>
   <div class="wrap cases-list">
@@ -1153,6 +1222,21 @@
         </div>
       </div>
     </article>
+
+    <article class="case" data-keep>
+      <div class="case-grid">
+        <div>
+          <p class="case-no">Case 04</p>
+          <h3>One phone number, two customers</h3>
+        </div>
+        <div class="beats">
+          <div class="beat"><span>Situation</span><p>A walk-in booking is matched to an existing customer by phone number. Two people in the same family sharing one number are two customers in the system, and the counter had no way to say which one had walked in.</p></div>
+          <div class="beat"><span>Constraint</span><p>The code was already picking one, silently, by whoever had visited most recently. Nothing was logged, so the wrong choice was invisible on the day and surfaced later as a loyalty balance that did not add up, by which time nobody could tell which visit had been misfiled.</p></div>
+          <div class="beat"><span>Decision</span><p>A guess that nobody owns is a defect. The lookup now returns every match instead of one, the form makes the person at the counter choose and refuses to save until they have, and the chosen identifier travels with the booking. Counting the visit and awarding the stamp therefore resolve to the same person by construction rather than by coincidence.</p></div>
+          <div class="beat result"><span>Result</span><p>An ambiguity the system used to resolve on its own became a question asked at the counter, where the answer actually is. The two places that had each resolved the customer independently now take the identifier they are given.</p></div>
+        </div>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -1160,12 +1244,12 @@
   <div class="wrap block">
     <div class="sec-head">
       <h2>Ways of working</h2>
-      <p>Habits that survive a deadline, which is the only real test of one.</p>
+      <p>Habits that hold up under a deadline, which is the only real test of a habit.</p>
     </div>
     <div class="pairs">
       <div class="pair">
         <h3>Review comments are work, not debate</h3>
-        <p>One pull request came back with twenty-odd findings. I cleared them in two passes, working by severity: critical and major first, then the rest.</p>
+        <p>One pull request came back with just over twenty findings. I cleared them in two passes, working by severity: critical and major first, then the rest.</p>
       </div>
       <div class="pair">
         <h3>Change history that explains itself</h3>
@@ -1173,19 +1257,23 @@
       </div>
       <div class="pair">
         <h3>Diagnose before deciding</h3>
-        <p>When something only fails in production I add instrumentation on purpose, label it as temporary, use it to answer one question such as a query-string length or a mismatched identifier, and then take it out.</p>
+        <p>When something fails only in production, I add instrumentation deliberately, label it as temporary, use it to answer one question such as a query-string length or a mismatched identifier, and then take it out.</p>
       </div>
       <div class="pair">
         <h3>Replace the workaround, do not document it</h3>
-        <p>An environment-variable hack around object-storage configuration got traded for the framework&rsquo;s standard configuration binding as soon as I understood why it was there.</p>
+        <p>I replaced an environment-variable hack around object-storage configuration with the framework&rsquo;s standard configuration binding as soon as I understood why the hack was there.</p>
       </div>
       <div class="pair">
         <h3>Write it down where it will be found</h3>
-        <p>Decision records next to the service, an API and data-model reference beside it, adapter specifications kept level with the implementation, and manuals in business language for the people who operate the product.</p>
+        <p>I keep decision records next to the service, an API and data-model reference beside them, adapter specifications level with the implementation, and manuals in business language for the people who operate the product.</p>
       </div>
       <div class="pair">
         <h3>Migrations you can run twice</h3>
-        <p>Database migration scripts written to be idempotent, and deployment solutions scoped so a build ships only what it should.</p>
+        <p>I write database migration scripts to be idempotent, and I scope deployment solutions so that a build ships only what it should.</p>
+      </div>
+      <div class="pair">
+        <h3>A status you cannot regenerate is not a status</h3>
+        <p>A test round once reported most of its cases as passing while a whole document had never been run at all. Every number now comes out of the recorded results, generated and not editable, and the count is taken from the case documents rather than from whatever happened to be run.</p>
       </div>
     </div>
   </div>
@@ -1195,24 +1283,24 @@
   <div class="wrap block">
     <div class="sec-head">
       <h2>Stack</h2>
-      <p>What I have shipped with, not a list of everything I have read about.</p>
+      <p>The technologies I have shipped production work with, not a list of everything I have read about.</p>
     </div>
     <div class="stack-grid">
       <div class="stack-item">
         <h3>Front end</h3>
-        <p>Vue 3 with the composition API, TypeScript, Vite, Pinia, Vue Router, vue-i18n (Thai and English). Component libraries: Vant, Quasar, Vuetify-based admin templates, Tailwind CSS, Sass. LINE mini-app (LIFF) integration, QR and barcode rendering, maps, rich-text editing, guided tours.</p>
+        <p>Vue 3 with the composition API, TypeScript, Vite, Pinia, Vue Router, vue-i18n (Thai and English). Component libraries: Vant, Quasar, Vuetify-based admin templates, Tailwind CSS, Sass. LINE mini-app (LIFF) integration, QR and barcode rendering, maps, rich-text editing, guided tours, static generation at build time, and an accessibility toolbar for text size, contrast and motion.</p>
       </div>
       <div class="stack-item">
         <h3>Back end</h3>
-        <p>C# on .NET 8. ASP.NET Core with both controller-based and endpoint-based routing, MediatR, Entity Framework Core and Dapper side by side, Quartz scheduling, Hangfire, distributed locking, Serilog. Spreadsheet generation, archive assembly, OAuth clients and request signing.</p>
+        <p>C# on .NET 8. ASP.NET Core with both controller-based and endpoint-based routing, MediatR, Entity Framework Core and Dapper side by side, Quartz scheduling, Hangfire, distributed locking, Serilog. Spreadsheet generation, archive assembly, OAuth clients and request signing. Node.js with NestJS and TypeORM: layered modules, argon2 hashing, two JWT audiences with independent secrets, in-process cron, global interceptors and exception filters.</p>
       </div>
       <div class="stack-item">
         <h3>Data &amp; infrastructure</h3>
-        <p>SQL Server and PostgreSQL, stored procedures and aggregate tables for reporting, index maintenance, Redis, Azure Service Bus, Azure Key Vault, Azure Blob Storage, AWS S3 and SNS, SFTP file exchange.</p>
+        <p>SQL Server and PostgreSQL, stored procedures and aggregate tables for reporting, index maintenance, Redis, Azure Service Bus, Azure Key Vault, Azure Blob Storage, AWS S3 and SNS, SFTP file exchange. Managed Postgres and object storage on Supabase, hand-written migrations, and per-tenant credentials held encrypted as data.</p>
       </div>
       <div class="stack-item">
         <h3>Delivery &amp; quality</h3>
-        <p>Git with trunk-and-feature branching, Azure Pipelines, GitHub Actions, Jenkins, Docker, nginx. Unit-test projects, Playwright for automated capture, JMeter for load testing, Postman collections, architecture decision records.</p>
+        <p>Git with trunk-and-feature branching, Azure Pipelines, GitHub Actions, Jenkins, Docker, nginx, branch-triggered deploys to Vercel and Railway. Unit-test projects, Jest, Playwright for automated capture, JMeter for load testing, a self-running acceptance suite, Postman collections, architecture decision records.</p>
       </div>
     </div>
   </div>
@@ -1223,7 +1311,7 @@
     <div class="contact-grid">
       <div>
         <h2>Contact</h2>
-        <p class="contact-intro">Happy to walk through any of the above in more detail, including the parts I cannot put in writing here.</p>
+        <p class="contact-intro">I am happy to walk through any of the above in more detail, including the parts I cannot put in writing here.</p>
       </div>
       <div class="contact-rows">
         <div><span class="label">Email</span><a class="val" href="mailto:nuttasit.sensed@gmail.com">nuttasit.sensed@gmail.com</a></div>
@@ -1231,7 +1319,7 @@
         <div><span class="label">Location</span><span class="val">Bangkok, Thailand</span></div>
       </div>
     </div>
-    <p class="colophon">Prepared August 2026. No employer, client or product is named, and no source code appears here. Every screenshot comes from an internal environment running on mock data.</p>
+    <p class="colophon">Prepared August 2026. No employer, client or product of my own is named, and no source code appears here. Every screenshot comes from a build running on mock data, with no network access, taken by a script in this page&rsquo;s own repository.</p>
   </div>
 </section>
 </body>
